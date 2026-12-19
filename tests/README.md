@@ -24,6 +24,13 @@ limit 100, out-of-range 400s, and a single bounded SQL query.
 `ConcurrentTransactionMutationIT` races overlapping PATCHes and PATCH against DELETE
 on one transaction and checks that no torn or orphaned lines remain.
 
+`InvoiceCalculatorTest` checks rollup grouping, per-type and fee-kind totals, and
+the supported grand-total range. `InvoiceControllerIT` covers the trip invoice
+against `expected-invoice.json` (all five seeds, separate rollups, 685.70 EUR),
+snapshot independence after a direct database update of the flight (still 220.00),
+EUR/USD create returning 409, missing and repeated ids, invalid body shapes,
+error precedence, and a GET that reads only the invoice tables.
+
 Run all tests with `./mvnw verify`; use `./mvnw test` for the Docker-independent
 subset. Surefire runs `*Test`, Failsafe runs `*IT`. The GitHub workflow runs verify.
 
@@ -31,15 +38,13 @@ subset. Surefire runs `*Test`, Failsafe runs `*IT`. The GitHub workflow runs ver
 
 | Requirement | Required evidence |
 |---|---|
-| Trip invoice | All five seeds, separate rollups, gross total exactly 685.70 EUR |
-| Snapshot independence | Directly mutate stored flight after invoicing; snapshot contribution remains 220.00 |
-| Mixed currency | EUR/USD create returns 409; replacement also leaves prior invoice unchanged |
+| Mixed currency on replacement | EUR/USD PATCH returns 409 and leaves the prior invoice unchanged |
 | Billed PATCH | 409 over HTTP after `POST /invoices`; transaction and invoice unchanged |
 | Billed DELETE | 409 over HTTP after `POST /invoices`; transaction still exists |
 | Invoice DELETE | Invoice/snapshots removed; underlying transactions still GET |
 | Bounded invoice list | Defaults to 50, rejects limit 1000, and paginates in SQL |
 
-Also cover repeated ids on one invoice, invoice PATCH snapshot rebuilding,
+Also cover invoice PATCH snapshot rebuilding,
 overlapping invoice PATCH/DELETE, and cross-resource races between invoicing and
 transaction mutation.
 

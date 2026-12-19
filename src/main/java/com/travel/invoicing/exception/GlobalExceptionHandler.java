@@ -136,9 +136,18 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(TransactionAlreadyInvoicedException.class)
-    ProblemDetail handleTransactionAlreadyInvoiced(TransactionAlreadyInvoicedException ex) {
+    @ExceptionHandler({
+        TransactionAlreadyInvoicedException.class,
+        DuplicateInvoiceTransactionException.class,
+        CurrencyMismatchException.class
+    })
+    ProblemDetail handleConflict(RuntimeException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvoiceTotalOutOfRangeException.class)
+    ProblemDetail handleInvoiceTotalOutOfRange(InvoiceTotalOutOfRangeException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

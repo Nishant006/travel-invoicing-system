@@ -6,7 +6,8 @@ The source folder's name mentions inventory, but the assignment explicitly
 excludes inventory. Implemented so far: the schema and all transaction endpoints:
 `POST /transactions` with duplicate `external_id` handling, `GET /transactions/{id}`,
 `PATCH`/`DELETE /transactions/{id}` (409 when the transaction is on an invoice), and
-the paginated `GET /transactions`. Invoice endpoints are not implemented yet.
+the paginated `GET /transactions`, plus `POST /invoices` and `GET /invoices/{id}`.
+Invoice update, delete, and list are not implemented yet.
 
 This foundation follows the airline-ticketing-system's package layering,
 Maven wrapper, PostgreSQL, Flyway, Docker, and unit/integration test split. It

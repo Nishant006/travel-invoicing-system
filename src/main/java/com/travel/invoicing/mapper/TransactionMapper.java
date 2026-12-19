@@ -5,8 +5,6 @@ import com.travel.invoicing.dto.request.FeeLineRequest;
 import com.travel.invoicing.dto.request.TaxLineRequest;
 import com.travel.invoicing.dto.request.UpdateTransactionRequest;
 import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
-import com.travel.invoicing.dto.response.FeeLineResponse;
-import com.travel.invoicing.dto.response.TaxLineResponse;
 import com.travel.invoicing.dto.response.TransactionResponse;
 import com.travel.invoicing.dto.response.TransactionSummaryResponse;
 import com.travel.invoicing.entity.FeeLineEmbeddable;
@@ -105,12 +103,8 @@ public class TransactionMapper {
                 entity.getCurrency(),
                 entity.getOccurredAt(),
                 entity.getTotal(),
-                entity.getTaxLines().stream()
-                        .map(line -> new TaxLineResponse(line.name(), line.rate(), line.amount()))
-                        .toList(),
-                entity.getFeeLines().stream()
-                        .map(line -> new FeeLineResponse(line.name(), line.amount()))
-                        .toList(),
+                LineItemMapper.toTaxLineResponses(entity.getTaxLines()),
+                LineItemMapper.toFeeLineResponses(entity.getFeeLines()),
                 jsonMapper.readTree(entity.getMetadata()),
                 entity.getCreatedAt());
     }
