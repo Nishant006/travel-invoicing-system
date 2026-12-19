@@ -23,7 +23,7 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 ├── .github/workflows/ci.yml
 ├── .mvn/wrapper/
 ├── db/
-│   └── migrations/                 # Future versioned SQL; currently empty
+│   └── migrations/                 # Flyway SQL: V1 transactions, V2 invoices
 ├── fixtures/task-b/
 │   ├── seed-payloads.json          # Original fixtures, unchanged
 │   └── expected-invoice.json
@@ -122,7 +122,7 @@ see [required coverage](tests/README.md).
 The executable jar is `target/travel-invoicing-0.0.1-SNAPSHOT.jar`;
 coverage is reported under `target/site/jacoco/`.
 Maven packages SQL from `db/migrations/` into `classpath:db/migration`.
-There are no domain migrations yet; Hibernate validates rather than creates tables.
+Flyway creates the schema; Hibernate validates rather than creates tables.
 
 ## Assignment boundaries
 
