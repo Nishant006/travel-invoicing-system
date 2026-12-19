@@ -43,7 +43,6 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   ├── model/                     # shared enums
 │   ├── repository/
 │   ├── service/impl/
-│   ├── util/
 │   └── validation/
 ├── src/main/resources/application.yml
 ├── src/test/java/com/travel/invoicing/

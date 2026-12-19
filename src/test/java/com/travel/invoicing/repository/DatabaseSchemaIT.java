@@ -35,11 +35,7 @@ class DatabaseSchemaIT {
                         "fk_transaction_tax_lines_transaction", "c",
                         "fk_transaction_fee_lines_transaction", "c",
                         "fk_invoice_lines_invoice", "c",
-                        "fk_invoice_lines_transaction", "r",
-                        "fk_invoice_line_tax_lines_line", "c",
-                        "fk_invoice_line_fee_lines_line", "c",
-                        "fk_invoice_tax_rollups_invoice", "c",
-                        "fk_invoice_fee_rollups_invoice", "c"));
+                        "fk_invoice_lines_transaction", "r"));
         assertThat(constraintDefinition("invoice_lines", "uq_invoice_lines_invoice_transaction"))
                 .isEqualTo("UNIQUE (invoice_id, transaction_id)");
     }
@@ -59,19 +55,17 @@ class DatabaseSchemaIT {
     }
 
     @Test
-    void lineAndRollupTablesUseCompositeOwnerPositionKeys() {
+    void lineTablesUseCompositeOwnerPositionKeys() {
         assertThat(constraintDefinition("transaction_tax_lines", "pk_transaction_tax_lines"))
                 .isEqualTo("PRIMARY KEY (transaction_id, \"position\")");
         assertThat(constraintDefinition("transaction_fee_lines", "pk_transaction_fee_lines"))
                 .isEqualTo("PRIMARY KEY (transaction_id, \"position\")");
-        assertThat(constraintDefinition("invoice_line_tax_lines", "pk_invoice_line_tax_lines"))
-                .isEqualTo("PRIMARY KEY (invoice_line_id, \"position\")");
-        assertThat(constraintDefinition("invoice_line_fee_lines", "pk_invoice_line_fee_lines"))
-                .isEqualTo("PRIMARY KEY (invoice_line_id, \"position\")");
-        assertThat(constraintDefinition("invoice_tax_rollups", "pk_invoice_tax_rollups"))
+        assertThat(constraintDefinition("invoice_lines", "pk_invoice_lines"))
                 .isEqualTo("PRIMARY KEY (invoice_id, \"position\")");
-        assertThat(constraintDefinition("invoice_fee_rollups", "pk_invoice_fee_rollups"))
-                .isEqualTo("PRIMARY KEY (invoice_id, \"position\")");
+        assertThat(constraintDefinition("invoice_lines", "ck_invoice_lines_tax_lines"))
+                .isEqualTo("CHECK ((jsonb_typeof(tax_lines) = 'array'::text))");
+        assertThat(constraintDefinition("invoice_lines", "ck_invoice_lines_fee_lines"))
+                .isEqualTo("CHECK ((jsonb_typeof(fee_lines) = 'array'::text))");
     }
 
     @Test
@@ -90,13 +84,7 @@ class DatabaseSchemaIT {
                         "transaction_tax_lines.amount=19,2",
                         "transaction_fee_lines.amount=19,2",
                         "invoices.grand_total=19,2",
-                        "invoice_lines.total=19,2",
-                        "invoice_line_tax_lines.rate=9,6",
-                        "invoice_line_tax_lines.amount=19,2",
-                        "invoice_line_fee_lines.amount=19,2",
-                        "invoice_tax_rollups.rate=9,6",
-                        "invoice_tax_rollups.amount=19,2",
-                        "invoice_fee_rollups.amount=19,2");
+                        "invoice_lines.total=19,2");
     }
 
     private String constraintDefinition(String table, String constraint) {

@@ -16,8 +16,8 @@ final class PersistenceTestData {
 
     private PersistenceTestData() {}
 
-    static TransactionEntity flight(String id, String externalId, String currency) {
-        TransactionEntity transaction = new TransactionEntity(id, externalId, TransactionType.FLIGHT, currency);
+    static TransactionEntity flight(String externalId, String currency) {
+        TransactionEntity transaction = new TransactionEntity(externalId, TransactionType.FLIGHT, currency);
         transaction.setOccurredAt(Instant.parse("2026-03-11T06:40:00Z"));
         transaction.setTotal(new BigDecimal("220.00"));
         transaction.setMetadata(FLIGHT_METADATA);

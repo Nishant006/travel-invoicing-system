@@ -16,10 +16,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import static com.travel.invoicing.repository.PersistenceTestData.flight;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,9 +64,11 @@ class TransactionRepositoryIT {
 
     @Test
     void storesAndReadsEveryColumnLineAndMetadataExactly() {
-        TransactionEntity saved = repository.save(flight("txn_1", "ext_1", "EUR"));
+        TransactionEntity saved = repository.save(flight("ext_1", "EUR"));
 
-        TransactionEntity stored = tx.execute(s -> loadFully("txn_1"));
+        TransactionEntity stored = tx.execute(s -> loadFully(saved.getId()));
+
+        assertThat(saved.getId()).matches("txn_[0-9a-f-]{36}");
 
         assertThat(stored.getExternalId()).isEqualTo("ext_1");
         assertThat(stored.getTotal()).isEqualTo(new BigDecimal("220.00"));
@@ -84,7 +88,7 @@ class TransactionRepositoryIT {
     void newTransactionIsInsertedWithoutAPrecedingSelect() {
         sql.clear();
 
-        repository.save(flight("txn_1", "ext_1", "EUR"));
+        repository.save(flight("ext_1", "EUR"));
 
         assertThat(sql.statements()).noneMatch(s -> s.startsWith("select"));
         assertThat(sql.statements()).anyMatch(s -> s.startsWith("insert into transactions"));
@@ -92,13 +96,13 @@ class TransactionRepositoryIT {
 
     @Test
     void duplicateExternalIdViolatesTheNamedUniqueConstraint() {
-        repository.save(flight("txn_1", "ext_dup", "EUR"));
+        repository.save(flight("ext_dup", "EUR"));
 
-        assertThatThrownBy(() -> repository.save(flight("txn_2", "ext_dup", "EUR")))
+        assertThatThrownBy(() -> repository.save(flight("ext_dup", "EUR")))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .rootCause()
                 .isNotNull();
-        assertThatThrownBy(() -> repository.saveAndFlush(flight("txn_3", "ext_dup", "EUR")))
+        assertThatThrownBy(() -> repository.saveAndFlush(flight("ext_dup", "EUR")))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .cause()
                 .isInstanceOfSatisfying(
@@ -109,10 +113,10 @@ class TransactionRepositoryIT {
 
     @Test
     void replacingLinesLeavesExactlyTheNewOrderedRows() {
-        repository.save(flight("txn_1", "ext_1", "EUR"));
+        String id = repository.save(flight("ext_1", "EUR")).getId();
 
         tx.executeWithoutResult(s -> repository
-                .findForUpdateById("txn_1")
+                .findForUpdateById(id)
                 .orElseThrow()
                 .replaceTaxLines(List.of(new TaxLineEmbeddable("City tax", null, new BigDecimal("3.00")))));
 
@@ -124,16 +128,17 @@ class TransactionRepositoryIT {
 
     @Test
     void lockQueriesTakeRowLocksAndLockManyRowsInIdOrder() {
-        repository.save(flight("txn_b", "ext_b", "EUR"));
-        repository.save(flight("txn_a", "ext_a", "EUR"));
+        String first = repository.save(flight("ext_a", "EUR")).getId();
+        String second = repository.save(flight("ext_b", "EUR")).getId();
+        List<String> ascending = Stream.of(first, second).sorted().toList();
         sql.clear();
 
         List<TransactionEntity> locked = tx.execute(s -> {
-            repository.findForUpdateById("txn_a");
-            return repository.findForUpdateByIdInOrderByIdAsc(List.of("txn_b", "txn_a"));
+            repository.findForUpdateById(first);
+            return repository.findForUpdateByIdInOrderByIdAsc(ascending.reversed());
         });
 
-        assertThat(locked).extracting(TransactionEntity::getId).containsExactly("txn_a", "txn_b");
+        assertThat(locked).extracting(TransactionEntity::getId).containsExactlyElementsOf(ascending);
         assertThat(sql.statements())
                 .filteredOn(s -> s.startsWith("select"))
                 .hasSize(2)
@@ -143,11 +148,11 @@ class TransactionRepositoryIT {
 
     @Test
     void aLockedRowBlocksASecondWriter() throws Exception {
-        repository.save(flight("txn_1", "ext_1", "EUR"));
+        String id = repository.save(flight("ext_1", "EUR")).getId();
         CountDownLatch holding = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         CompletableFuture<Void> holder = CompletableFuture.runAsync(() -> tx.executeWithoutResult(s -> {
-            repository.findForUpdateById("txn_1");
+            repository.findForUpdateById(id);
             holding.countDown();
             await(release);
         }));
@@ -156,7 +161,7 @@ class TransactionRepositoryIT {
         try {
             assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
                         jdbc.sql("SET LOCAL lock_timeout = '300ms'").update();
-                        repository.findForUpdateById("txn_1");
+                        repository.findForUpdateById(id);
                     }))
                     .isInstanceOf(PessimisticLockingFailureException.class);
         } finally {
@@ -167,17 +172,18 @@ class TransactionRepositoryIT {
 
     @Test
     void pagesAreBoundedNewestFirstAndKnowTheLastPageWithoutCounting() {
+        List<String> saved = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
-            repository.save(flight("txn_" + i, "ext_" + i, "EUR"));
+            saved.add(repository.save(flight("ext_" + i, "EUR")).getId());
         }
         sql.clear();
 
-        assertThat(ids(repository.findPage(0, 2))).containsExactly("txn_4", "txn_3");
+        assertThat(ids(repository.findPage(0, 2))).containsExactly(saved.get(4), saved.get(3));
         assertThat(repository.findPage(0, 2).hasNext()).isTrue();
-        assertThat(ids(repository.findPage(2, 2))).containsExactly("txn_2", "txn_1");
-        assertThat(ids(repository.findPage(3, 2))).containsExactly("txn_1", "txn_0");
+        assertThat(ids(repository.findPage(2, 2))).containsExactly(saved.get(2), saved.get(1));
+        assertThat(ids(repository.findPage(3, 2))).containsExactly(saved.get(1), saved.get(0));
         assertThat(repository.findPage(3, 2).hasNext()).isFalse();
-        assertThat(ids(repository.findPage(4, 2))).containsExactly("txn_0");
+        assertThat(ids(repository.findPage(4, 2))).containsExactly(saved.get(0));
         assertThat(ids(repository.findPage(5, 2))).isEmpty();
 
         assertThat(sql.statements())

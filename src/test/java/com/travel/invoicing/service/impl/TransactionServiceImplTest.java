@@ -6,7 +6,7 @@ import com.travel.invoicing.entity.TransactionEntity;
 import com.travel.invoicing.exception.DuplicateTransactionException;
 import com.travel.invoicing.mapper.TransactionMapper;
 import com.travel.invoicing.repository.TransactionRepository;
-import com.travel.invoicing.service.IdGenerator;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,11 +26,9 @@ class TransactionServiceImplTest {
 
     private final TransactionRepository repository = mock();
     private final TransactionMapper mapper = mock();
-    private final IdGenerator idGenerator = mock();
-    private final DuplicateTransactionResolver resolver = mock();
     private final PlatformTransactionManager transactionManager = mock();
     private final CreateTransactionRequest request = mock();
-    private final DataIntegrityViolationException conflict = new DataIntegrityViolationException("duplicate key");
+    private final DataIntegrityViolationException conflict = violationOf(TransactionServiceImpl.EXTERNAL_ID_CONSTRAINT);
 
     private TransactionServiceImpl service;
 
@@ -38,17 +36,14 @@ class TransactionServiceImplTest {
     void setUp() {
         when(transactionManager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
         when(request.externalId()).thenReturn(EXTERNAL_ID);
-        when(idGenerator.newTransactionId()).thenReturn("txn_1", "txn_2");
-        when(mapper.toNewEntity(any(), any())).thenReturn(mock(TransactionEntity.class));
-        service = new TransactionServiceImpl(
-                repository, mock(), mapper, idGenerator, resolver, mock(), transactionManager);
+        when(mapper.toNewEntity(any())).thenReturn(mock(TransactionEntity.class));
+        service = new TransactionServiceImpl(repository, mock(), mapper, mock(), transactionManager);
     }
 
     @Test
     void externalIdConflictReturnsTheExistingIdWithoutRetrying() {
         when(repository.saveAndFlush(any())).thenThrow(conflict);
-        when(resolver.isExternalIdConflict(conflict)).thenReturn(true);
-        when(resolver.findExistingId(EXTERNAL_ID)).thenReturn(Optional.of("txn_existing"));
+        when(repository.findIdByExternalId(EXTERNAL_ID)).thenReturn(Optional.of("txn_existing"));
 
         assertThatThrownBy(() -> service.create(request))
                 .isInstanceOfSatisfying(
@@ -62,8 +57,7 @@ class TransactionServiceImplTest {
         TransactionEntity stored = mock(TransactionEntity.class);
         TransactionResponse response = mock(TransactionResponse.class);
         when(repository.saveAndFlush(any())).thenThrow(conflict).thenReturn(stored);
-        when(resolver.isExternalIdConflict(conflict)).thenReturn(true);
-        when(resolver.findExistingId(EXTERNAL_ID)).thenReturn(Optional.empty());
+        when(repository.findIdByExternalId(EXTERNAL_ID)).thenReturn(Optional.empty());
         when(mapper.toResponse(stored)).thenReturn(response);
 
         assertThat(service.create(request)).isSameAs(response);
@@ -73,8 +67,7 @@ class TransactionServiceImplTest {
     @Test
     void stillUnresolvedAfterTheRetryFails() {
         when(repository.saveAndFlush(any())).thenThrow(conflict);
-        when(resolver.isExternalIdConflict(conflict)).thenReturn(true);
-        when(resolver.findExistingId(EXTERNAL_ID)).thenReturn(Optional.empty());
+        when(repository.findIdByExternalId(EXTERNAL_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.create(request)).isSameAs(conflict);
         verify(repository, times(TransactionServiceImpl.MAX_CREATE_ATTEMPTS)).saveAndFlush(any());
@@ -82,11 +75,16 @@ class TransactionServiceImplTest {
 
     @Test
     void otherIntegrityViolationsAreNotTreatedAsDuplicates() {
-        when(repository.saveAndFlush(any())).thenThrow(conflict);
-        when(resolver.isExternalIdConflict(conflict)).thenReturn(false);
+        DataIntegrityViolationException otherViolation = violationOf("ck_transactions_total");
+        when(repository.saveAndFlush(any())).thenThrow(otherViolation);
 
-        assertThatThrownBy(() -> service.create(request)).isSameAs(conflict);
-        verify(resolver, never()).findExistingId(any());
+        assertThatThrownBy(() -> service.create(request)).isSameAs(otherViolation);
+        verify(repository, never()).findIdByExternalId(any());
         verify(repository, times(1)).saveAndFlush(any());
+    }
+
+    private static DataIntegrityViolationException violationOf(String constraint) {
+        return new DataIntegrityViolationException(
+                "violation", new ConstraintViolationException("violation", null, constraint));
     }
 }

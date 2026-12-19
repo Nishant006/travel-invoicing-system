@@ -16,10 +16,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "transactions")
 public class TransactionEntity extends AbstractTimestampedEntity {
+
+    private static final String ID_PREFIX = "txn_";
 
     @Column(name = "external_id", nullable = false, updatable = false)
     private String externalId;
@@ -52,8 +55,8 @@ public class TransactionEntity extends AbstractTimestampedEntity {
 
     protected TransactionEntity() {}
 
-    public TransactionEntity(String id, String externalId, TransactionType type, String currency) {
-        super(id);
+    public TransactionEntity(String externalId, TransactionType type, String currency) {
+        super(ID_PREFIX + UUID.randomUUID());
         this.externalId = externalId;
         this.type = type;
         this.currency = currency;

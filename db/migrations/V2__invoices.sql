@@ -10,20 +10,19 @@ CREATE TABLE invoices (
 
 CREATE INDEX ix_invoices_created_at_id ON invoices (created_at DESC, id DESC);
 
-CREATE SEQUENCE invoice_lines_id_seq INCREMENT BY 50;
-
 CREATE TABLE invoice_lines (
-    id              BIGINT         NOT NULL,
     invoice_id      VARCHAR(40)    NOT NULL,
-    transaction_id  VARCHAR(40)    NOT NULL,
     position        INTEGER        NOT NULL,
+    transaction_id  VARCHAR(40)    NOT NULL,
     type            VARCHAR(16)    NOT NULL,
     external_id     VARCHAR(255)   NOT NULL,
     currency        VARCHAR(3)     NOT NULL,
     occurred_at     TIMESTAMPTZ    NOT NULL,
     total           NUMERIC(19, 2) NOT NULL,
     metadata        JSONB          NOT NULL,
-    CONSTRAINT pk_invoice_lines PRIMARY KEY (id),
+    tax_lines       JSONB          NOT NULL,
+    fee_lines       JSONB          NOT NULL,
+    CONSTRAINT pk_invoice_lines PRIMARY KEY (invoice_id, position),
     CONSTRAINT fk_invoice_lines_invoice FOREIGN KEY (invoice_id)
         REFERENCES invoices (id) ON DELETE CASCADE,
     CONSTRAINT fk_invoice_lines_transaction FOREIGN KEY (transaction_id)
@@ -33,59 +32,9 @@ CREATE TABLE invoice_lines (
     CONSTRAINT ck_invoice_lines_type CHECK (type IN ('flight', 'hotel', 'rail', 'navan_fee')),
     CONSTRAINT ck_invoice_lines_currency CHECK (currency ~ '^[A-Z]{3}$'),
     CONSTRAINT ck_invoice_lines_total CHECK (total >= 0),
-    CONSTRAINT ck_invoice_lines_metadata CHECK (jsonb_typeof(metadata) = 'object')
+    CONSTRAINT ck_invoice_lines_metadata CHECK (jsonb_typeof(metadata) = 'object'),
+    CONSTRAINT ck_invoice_lines_tax_lines CHECK (jsonb_typeof(tax_lines) = 'array'),
+    CONSTRAINT ck_invoice_lines_fee_lines CHECK (jsonb_typeof(fee_lines) = 'array')
 );
 
 CREATE INDEX ix_invoice_lines_transaction_id ON invoice_lines (transaction_id);
-
-CREATE TABLE invoice_line_tax_lines (
-    invoice_line_id BIGINT         NOT NULL,
-    position        INTEGER        NOT NULL,
-    name            TEXT           NOT NULL,
-    rate            NUMERIC(9, 6),
-    amount          NUMERIC(19, 2) NOT NULL,
-    CONSTRAINT pk_invoice_line_tax_lines PRIMARY KEY (invoice_line_id, position),
-    CONSTRAINT fk_invoice_line_tax_lines_line FOREIGN KEY (invoice_line_id)
-        REFERENCES invoice_lines (id) ON DELETE CASCADE,
-    CONSTRAINT ck_invoice_line_tax_lines_position CHECK (position >= 0),
-    CONSTRAINT ck_invoice_line_tax_lines_rate CHECK (rate >= 0),
-    CONSTRAINT ck_invoice_line_tax_lines_amount CHECK (amount >= 0)
-);
-
-CREATE TABLE invoice_line_fee_lines (
-    invoice_line_id BIGINT         NOT NULL,
-    position        INTEGER        NOT NULL,
-    name            TEXT           NOT NULL,
-    amount          NUMERIC(19, 2) NOT NULL,
-    CONSTRAINT pk_invoice_line_fee_lines PRIMARY KEY (invoice_line_id, position),
-    CONSTRAINT fk_invoice_line_fee_lines_line FOREIGN KEY (invoice_line_id)
-        REFERENCES invoice_lines (id) ON DELETE CASCADE,
-    CONSTRAINT ck_invoice_line_fee_lines_position CHECK (position >= 0),
-    CONSTRAINT ck_invoice_line_fee_lines_amount CHECK (amount >= 0)
-);
-
-CREATE TABLE invoice_tax_rollups (
-    invoice_id VARCHAR(40)    NOT NULL,
-    position   INTEGER        NOT NULL,
-    name       TEXT           NOT NULL,
-    rate       NUMERIC(9, 6),
-    amount     NUMERIC(19, 2) NOT NULL,
-    CONSTRAINT pk_invoice_tax_rollups PRIMARY KEY (invoice_id, position),
-    CONSTRAINT fk_invoice_tax_rollups_invoice FOREIGN KEY (invoice_id)
-        REFERENCES invoices (id) ON DELETE CASCADE,
-    CONSTRAINT ck_invoice_tax_rollups_position CHECK (position >= 0),
-    CONSTRAINT ck_invoice_tax_rollups_rate CHECK (rate >= 0),
-    CONSTRAINT ck_invoice_tax_rollups_amount CHECK (amount >= 0)
-);
-
-CREATE TABLE invoice_fee_rollups (
-    invoice_id VARCHAR(40)    NOT NULL,
-    position   INTEGER        NOT NULL,
-    name       TEXT           NOT NULL,
-    amount     NUMERIC(19, 2) NOT NULL,
-    CONSTRAINT pk_invoice_fee_rollups PRIMARY KEY (invoice_id, position),
-    CONSTRAINT fk_invoice_fee_rollups_invoice FOREIGN KEY (invoice_id)
-        REFERENCES invoices (id) ON DELETE CASCADE,
-    CONSTRAINT ck_invoice_fee_rollups_position CHECK (position >= 0),
-    CONSTRAINT ck_invoice_fee_rollups_amount CHECK (amount >= 0)
-);

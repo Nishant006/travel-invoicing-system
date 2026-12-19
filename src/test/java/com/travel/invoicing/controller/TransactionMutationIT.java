@@ -2,7 +2,7 @@ package com.travel.invoicing.controller;
 
 import com.travel.invoicing.AbstractApiIT;
 import com.travel.invoicing.entity.InvoiceEntity;
-import com.travel.invoicing.entity.InvoiceLineEntity;
+import com.travel.invoicing.entity.InvoiceLineEmbeddable;
 import com.travel.invoicing.entity.TransactionEntity;
 import com.travel.invoicing.repository.InvoiceRepository;
 import com.travel.invoicing.repository.TransactionRepository;
@@ -231,14 +231,10 @@ class TransactionMutationIT extends AbstractApiIT {
     private void invoice(String transactionId) {
         tx.executeWithoutResult(status -> {
             TransactionEntity transaction = transactions.findById(transactionId).orElseThrow();
-            InvoiceEntity invoice = new InvoiceEntity("inv_seeded");
-            invoice.replaceSnapshot(
+            invoices.save(new InvoiceEntity(
                     transaction.getCurrency(),
                     transaction.getTotal(),
-                    List.of(InvoiceLineEntity.snapshotOf(0, transaction)),
-                    List.of(),
-                    List.of());
-            invoices.save(invoice);
+                    List.of(InvoiceLineEmbeddable.snapshotOf(transaction))));
         });
     }
 }

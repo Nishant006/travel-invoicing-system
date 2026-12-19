@@ -50,8 +50,8 @@ public class TransactionMapper {
         return amount.setScale(MONEY_SCALE, RoundingMode.UNNECESSARY);
     }
 
-    public TransactionEntity toNewEntity(String id, CreateTransactionRequest request) {
-        TransactionEntity entity = new TransactionEntity(id, request.externalId(), request.type(), request.currency());
+    public TransactionEntity toNewEntity(CreateTransactionRequest request) {
+        TransactionEntity entity = new TransactionEntity(request.externalId(), request.type(), request.currency());
         entity.setOccurredAt(request.occurredAt().toInstant());
         entity.setTotal(toMoneyScale(request.total()));
         entity.setMetadata(jsonMapper.writeValueAsString(request.metadata()));

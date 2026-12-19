@@ -13,8 +13,8 @@ import com.travel.invoicing.exception.TransactionAlreadyInvoicedException;
 import com.travel.invoicing.mapper.TransactionMapper;
 import com.travel.invoicing.repository.InvoiceRepository;
 import com.travel.invoicing.repository.TransactionRepository;
-import com.travel.invoicing.service.IdGenerator;
 import com.travel.invoicing.service.TransactionService;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
@@ -33,6 +33,7 @@ import java.util.Optional;
 public class TransactionServiceImpl implements TransactionService {
 
     static final int MAX_CREATE_ATTEMPTS = 2;
+    static final String EXTERNAL_ID_CONSTRAINT = "uq_transactions_external_id";
 
     private static final String REQUEST_NAME = "updateTransactionRequest";
     private static final String METADATA_PATH = "metadata";
@@ -40,8 +41,6 @@ public class TransactionServiceImpl implements TransactionService {
     private final TransactionRepository repository;
     private final InvoiceRepository invoiceRepository;
     private final TransactionMapper mapper;
-    private final IdGenerator idGenerator;
-    private final DuplicateTransactionResolver duplicateResolver;
     private final Validator validator;
     private final TransactionTemplate writeTransaction;
 
@@ -49,15 +48,11 @@ public class TransactionServiceImpl implements TransactionService {
             TransactionRepository repository,
             InvoiceRepository invoiceRepository,
             TransactionMapper mapper,
-            IdGenerator idGenerator,
-            DuplicateTransactionResolver duplicateResolver,
             Validator validator,
             PlatformTransactionManager transactionManager) {
         this.repository = repository;
         this.invoiceRepository = invoiceRepository;
         this.mapper = mapper;
-        this.idGenerator = idGenerator;
-        this.duplicateResolver = duplicateResolver;
         this.validator = validator;
         this.writeTransaction = new TransactionTemplate(transactionManager);
     }
@@ -68,10 +63,10 @@ public class TransactionServiceImpl implements TransactionService {
             try {
                 return writeTransaction.execute(status -> insert(request));
             } catch (DataIntegrityViolationException ex) {
-                if (!duplicateResolver.isExternalIdConflict(ex)) {
+                if (!isExternalIdConflict(ex)) {
                     throw ex;
                 }
-                Optional<String> existingId = duplicateResolver.findExistingId(request.externalId());
+                Optional<String> existingId = repository.findIdByExternalId(request.externalId());
                 if (existingId.isPresent()) {
                     throw new DuplicateTransactionException(existingId.get());
                 }
@@ -116,6 +111,15 @@ public class TransactionServiceImpl implements TransactionService {
                 page.getContent().stream().map(mapper::toSummary).toList(), limit, offset, page.hasNext());
     }
 
+    private static boolean isExternalIdConflict(DataIntegrityViolationException ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConstraintViolationException violation) {
+                return EXTERNAL_ID_CONSTRAINT.equals(violation.getConstraintName());
+            }
+        }
+        return false;
+    }
+
     private TransactionEntity lockUninvoiced(String id) {
         TransactionEntity entity =
                 repository.findForUpdateById(id).orElseThrow(() -> new ResourceNotFoundException("Transaction", id));
@@ -137,7 +141,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     private TransactionResponse insert(CreateTransactionRequest request) {
-        TransactionEntity entity = mapper.toNewEntity(idGenerator.newTransactionId(), request);
+        TransactionEntity entity = mapper.toNewEntity(request);
         return mapper.toResponse(repository.saveAndFlush(entity));
     }
 }

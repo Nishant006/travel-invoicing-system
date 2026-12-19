@@ -9,8 +9,9 @@ Migrations (do not add a second schema initializer):
 - `V1__transactions.sql` — `transactions` (unique `external_id`, list index),
   `transaction_tax_lines`, `transaction_fee_lines`.
 - `V2__invoices.sql` — `invoices`, snapshot `invoice_lines` (FK to
-  `transactions` `ON DELETE RESTRICT`, index on `transaction_id`), copied line
-  taxes/fees, stored tax/fee rollups.
+  `transactions` `ON DELETE RESTRICT`, index on `transaction_id`) with copied
+  tax/fee lines as JSONB arrays. Rollups and per-type totals are computed from
+  the snapshot on read.
 
 Money is `NUMERIC(19,2)`; tax `rate` is `NUMERIC(9,6)`. `DatabaseSchemaIT`
 asserts these guarantees against the live catalog.
