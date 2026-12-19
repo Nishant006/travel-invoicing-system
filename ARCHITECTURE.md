@@ -1,68 +1,93 @@
-# Architecture baseline
+# Architecture
 
-**Status: scaffold, not a completed design or assignment submission.**
-Java 21 / Spring Boot / PostgreSQL match the reference airline project and are
-permitted by the brief. There are no transaction or invoice tables/services yet.
-Detailed design and execution planning remain deferred.
+Java 21, Spring Boot (Web MVC, Validation, Data JPA, Actuator), Flyway and
+PostgreSQL 16. Layers are `controller` → `service` → `repository` (Spring Data
+JPA) → `entity`; request/response DTOs are separate from entities, and
+`ArchitectureTest` enforces the layering. Diagrams: `hld/architecture.md`
+(components) and `lld/design.md` (tables and models).
 
-## Current seams
+## `external_id` uniqueness and concurrent POSTs
 
-`controller` and `dto` reserve HTTP contracts; `service` reserves application
-contracts with implementations in `service.impl`; `model` reserves
-framework-independent values and typed metadata. `repository` reserves storage
-contracts, `repository.impl` adapters, and `repository.jpa` Spring Data internals.
-`entity` reserves persistence mappings. Validation, configuration, and explicit
-error translation have separate packages. No empty implementation classes are
-registered as beans. Only the application entry point and Actuator health run.
+`transactions.external_id` has the database constraint `uq_transactions_external_id`.
+Create inserts with `saveAndFlush`; it does not check first and then insert. When two
+POSTs overlap, PostgreSQL blocks the second insert on the unique index until the
+first commits, then raises a unique violation. The service catches only that
+constraint, reads the committed row's id and returns **409 Conflict** with
+`existing_id` (decision: 409, not 200). If the conflicting insert rolled back,
+the create is retried once. No Redis, Kafka or lock service is used.
+Repeating a body therefore stores exactly one row.
 
-Flyway will own SQL from `db/migrations/`; JPA is set to validate, OSIV is off.
-PostgreSQL is durable in Compose. The normal application requires a database.
+## Tables and models: taxes vs fees and type-specific data
 
-## Required tables and models, not yet implemented
+- `transactions` holds identity and shared columns as real columns: `id`,
+  `external_id`, `type`, `currency`, `occurred_at`, `total`, `created_at`.
+- `transaction_tax_lines (name, rate, amount)` and `transaction_fee_lines
+  (name, amount)` are separate child tables, ordered by `position`. They are
+  written with the header in one database transaction and removed by
+  `ON DELETE CASCADE`.
+- `metadata` is a `JSONB` column. The brief allows this when taxes, fees and
+  identity are real columns or tables. It is not an untyped blob: the request
+  binds `type` to a sealed `TransactionMetadata` with one record per type, and
+  Bean Validation checks it before storage. The records are:
+  - `FlightMetadata`: origin, destination, fare, and `coupons[]`; each coupon
+    has a flight number, from/to and departure/arrival.
+  - `HotelMetadata`: property name, `address`, check-in/check-out, nights,
+    room rate, and optional `extras`.
+  - `RailMetadata`: `legs[]`; a change of train is two legs.
+  - `NavanFeeMetadata`: `fee_kind` is `trip_fee` or `agent_call_fee`.
 
-The design must represent transaction identity/header and **separate** tax and
-fee lists; typed flight metadata (OD, fare, coupons, flight number), hotel metadata
-(name, address, stay, optional extras), rail legs, and both Navan fee kinds.
-The brief allows typed child tables or queryable JSON for metadata, but not an
-opaque untyped string. Storage representation is still to be decided.
+  Unknown types or fee kinds return 400. Extra fields are stored and returned
+  unchanged. One shared table plus JSON was chosen over child tables per type or
+  STI because it gives one write path, one snapshot copy and an exact GET round
+  trip.
+- Money is `NUMERIC(19,2)` ↔ `BigDecimal` at scale 2. Tax `rate` is
+  `NUMERIC(9,6)`. Input with more decimal places or more integer digits is
+  rejected with 400, never rounded. Sums use `BigDecimal`, never `float`.
 
-Invoices need stored headers, independent transaction snapshots (including all
-metadata and tax/fee lines), separate rollups, and totals. A snapshot must not be
-rendered from a live transaction join. Invoice deletion must retain transactions.
-The transaction membership lookup must support the billed update/delete guard.
+## Invoice snapshot
 
-## Required identity, atomicity, and money guarantees
-
-`external_id` needs a database unique constraint and conflict handling that returns
-the existing id even for overlapping creates. Header and child writes, invoice
-replacement, and deletes must be atomic. A public PATCH/DELETE of any transaction
-on an invoice must return 409 without changing it. Invoice creation/replacement
-must coordinate with transaction mutation, not merely perform an unlocked check.
-
-Money must use `BigDecimal`/SQL decimal or minor units, never floating-point sums.
-The exact scale/rounding policy, duplicate response choice (409 or existing 200),
-repeated invoice-id policy, and name/rate rollup normalization remain undecided.
-Gross totals already include taxes and fees: the five seeds sum to 685.70 EUR.
-Mixed-currency invoices must return 409 without modifying existing snapshots.
+- `invoices (id, currency, grand_total, created_at)` stores the header.
+- `invoice_lines` holds one row per included transaction, keyed
+  `(invoice_id, position)`. It **copies** type, external id, currency,
+  occurred_at, total and metadata, and stores the tax and fee lines as JSONB
+  arrays.
+- The invoice is never rendered by joining to live `transactions`. The tax
+  rollup groups by `(name, rate)`, the fee rollup groups by `name`, and per-type
+  totals are computed on read from the frozen copy.
+- Repeated ids in one request return 409. Mixed currencies return 409.
+- Invoice PATCH replaces all lines in one transaction. DELETE cascades only to
+  `invoice_lines`.
+- Once a transaction is on any invoice, the service's "is this transaction on
+  any invoice?" check makes its PATCH and DELETE return 409 without changes.
+  `fk_invoice_lines_transaction ... ON DELETE RESTRICT` backs this up in the
+  database for DELETE.
 
 ## High volume
 
-Required, but **not implemented**: a unique index on `external_id`, primary-key
-lookups, an invoice membership index on transaction id, and database-level bounded
-list queries (default 50, maximum 100). Pagination must never load the whole table.
-The final design must cover deterministic ordering and concurrent PATCH/DELETE.
-Hot transaction/invoice locks, duplicate-constraint contention, database connection
-capacity, and large-offset scans are potential first bottlenecks, not problems
-that adding Redis/Kafka would address. The current pool limit is not a throughput
-guarantee; the final High volume section must describe actual SQL/index choices.
+**What breaks first.**
+- *Concurrent PATCH or DELETE* on the same transaction or invoice: without row
+  locks, a reader-then-writer race can tear `tax_lines`/`fee_lines`, or let an
+  invoice include a transaction that is being edited.
+- *Duplicate POST bursts*: these contend on the unique index. The loser waits
+  for the winner's commit, so long transactions would increase latency.
+- *Large lists*: unbounded or `COUNT(*)` queries, and deep `OFFSET` scans.
+- Connection-pool exhaustion follows from any of the above holding locks too long.
 
-## Brief/fixture details to resolve during implementation
-
-The snapshot acceptance test asks to change a stored flight after invoicing, while
-the required public PATCH must reject that change. Test snapshot independence with
-a deliberate direct database mutation; separately test the public 409 guard.
-The `duplicate_flight` example has empty coupons and an extra `comment`; preserve
-the fixture unchanged, but use the original valid flight body for the mandatory
-same-body duplicate/concurrency tests. Decide/document validation precedence for
-the supplied duplicate example rather than accidentally testing only invalid input.
-Fixture dates are historical examples, not a requirement to reject past trips.
+**What was done.**
+- Every mutation runs in one short database transaction. It takes
+  `SELECT … FOR NO KEY UPDATE` row locks in a fixed order: the invoice, then
+  its transactions in ascending id order. This order prevents deadlocks, and
+  last write wins without tearing. Tests: `concurrency/*IT`.
+- Indexes:
+  - primary keys back `GET /transactions/{id}` and `GET /invoices/{id}`;
+  - `uq_transactions_external_id` handles duplicates;
+  - `uq_invoice_lines_transaction_invoice (transaction_id, invoice_id)` serves
+    the billed check;
+  - `ix_transactions_created_at_id` and `ix_invoices_created_at_id` back the lists.
+- Lists take `limit` 1..100 (default 50) and `offset` ≥ 0; out-of-range values
+  return 400. Each list is one query: `ORDER BY created_at DESC, id DESC OFFSET ?
+  ROWS FETCH FIRST limit+1 ROWS ONLY`, with no `COUNT(*)`. The extra row sets
+  `has_more`. Items are summaries, so no child rows are loaded. Hibernate JDBC
+  batching (50) reduces round trips for line inserts.
+- Trade-off: deep offsets still scan the skipped index entries. A keyset cursor
+  on `(created_at, id)` would remove that cost but is not required by the brief.

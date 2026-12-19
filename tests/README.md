@@ -44,6 +44,6 @@ entities, and entities, repositories and enums never depend on request/response 
 Run all tests with `./mvnw verify`; use `./mvnw test` for the Docker-independent
 subset. Surefire runs `*Test`, Failsafe runs `*IT`. The GitHub workflow runs verify.
 
-Executable tests live in `src/test/java/com/travel/invoicing/`. This directory is reserved for
-the later curl/IntelliJ HTTP walkthrough, including duplicate create and billed
-409 examples. There is deliberately no fake smoke script for unimplemented APIs.
+Executable tests live in `src/test/java/com/travel/invoicing/`. The manual curl
+walkthrough (every operation, duplicate create with a row count, billed 409s) is the
+"API examples" section of the root `README.md`.
