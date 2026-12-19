@@ -1,7 +1,5 @@
 package com.travel.invoicing.dto.response;
 
-import com.travel.invoicing.model.FeeLine;
-import com.travel.invoicing.model.TaxLine;
 import com.travel.invoicing.model.TransactionType;
 import tools.jackson.databind.JsonNode;
 
@@ -16,7 +14,7 @@ public record TransactionResponse(
         String currency,
         Instant occurredAt,
         BigDecimal total,
-        List<TaxLine> taxLines,
-        List<FeeLine> feeLines,
+        List<TaxLineResponse> taxLines,
+        List<FeeLineResponse> feeLines,
         JsonNode metadata,
         Instant createdAt) {}

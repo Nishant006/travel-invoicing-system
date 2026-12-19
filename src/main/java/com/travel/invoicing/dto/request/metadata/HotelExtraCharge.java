@@ -1,4 +1,4 @@
-package com.travel.invoicing.model.metadata;
+package com.travel.invoicing.dto.request.metadata;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;

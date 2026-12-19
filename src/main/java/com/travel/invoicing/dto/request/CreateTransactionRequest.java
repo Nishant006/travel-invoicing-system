@@ -1,10 +1,8 @@
 package com.travel.invoicing.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.travel.invoicing.model.FeeLine;
-import com.travel.invoicing.model.TaxLine;
+import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
 import com.travel.invoicing.model.TransactionType;
-import com.travel.invoicing.model.metadata.TransactionMetadata;
 import com.travel.invoicing.validation.ValidMoneyAmount;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -22,8 +20,8 @@ public record CreateTransactionRequest(
         @NotNull @Pattern(regexp = "[A-Z]{3}") String currency,
         @NotNull OffsetDateTime occurredAt,
         @NotNull @ValidMoneyAmount BigDecimal total,
-        @NotNull List<@NotNull @Valid TaxLine> taxLines,
-        @NotNull List<@NotNull @Valid FeeLine> feeLines,
+        @NotNull List<@NotNull @Valid TaxLineRequest> taxLines,
+        @NotNull List<@NotNull @Valid FeeLineRequest> feeLines,
 
         @NotNull
         @Valid

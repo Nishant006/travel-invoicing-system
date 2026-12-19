@@ -1,17 +1,19 @@
 package com.travel.invoicing.mapper;
 
 import com.travel.invoicing.dto.request.CreateTransactionRequest;
+import com.travel.invoicing.dto.request.FeeLineRequest;
+import com.travel.invoicing.dto.request.TaxLineRequest;
 import com.travel.invoicing.dto.request.UpdateTransactionRequest;
+import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
+import com.travel.invoicing.dto.response.FeeLineResponse;
+import com.travel.invoicing.dto.response.TaxLineResponse;
 import com.travel.invoicing.dto.response.TransactionResponse;
 import com.travel.invoicing.dto.response.TransactionSummaryResponse;
 import com.travel.invoicing.entity.FeeLineEmbeddable;
 import com.travel.invoicing.entity.TaxLineEmbeddable;
 import com.travel.invoicing.entity.TransactionEntity;
 import com.travel.invoicing.exception.InvalidMetadataException;
-import com.travel.invoicing.model.FeeLine;
-import com.travel.invoicing.model.TaxLine;
 import com.travel.invoicing.model.TransactionType;
-import com.travel.invoicing.model.metadata.TransactionMetadata;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.JsonNode;
@@ -32,13 +34,13 @@ public class TransactionMapper {
         this.jsonMapper = jsonMapper;
     }
 
-    private static List<TaxLineEmbeddable> toTaxLineEmbeddables(List<TaxLine> lines) {
+    private static List<TaxLineEmbeddable> toTaxLineEmbeddables(List<TaxLineRequest> lines) {
         return lines.stream()
                 .map(line -> new TaxLineEmbeddable(line.name(), line.rate(), toMoneyScale(line.amount())))
                 .toList();
     }
 
-    private static List<FeeLineEmbeddable> toFeeLineEmbeddables(List<FeeLine> lines) {
+    private static List<FeeLineEmbeddable> toFeeLineEmbeddables(List<FeeLineRequest> lines) {
         return lines.stream()
                 .map(line -> new FeeLineEmbeddable(line.name(), toMoneyScale(line.amount())))
                 .toList();
@@ -60,7 +62,7 @@ public class TransactionMapper {
 
     public TransactionMetadata toMetadata(TransactionType type, JsonNode metadata) {
         try {
-            return jsonMapper.treeToValue(metadata, type.metadataType());
+            return jsonMapper.treeToValue(metadata, TransactionMetadata.typeFor(type));
         } catch (DatabindException ex) {
             throw new InvalidMetadataException(ex);
         }
@@ -104,10 +106,10 @@ public class TransactionMapper {
                 entity.getOccurredAt(),
                 entity.getTotal(),
                 entity.getTaxLines().stream()
-                        .map(line -> new TaxLine(line.name(), line.rate(), line.amount()))
+                        .map(line -> new TaxLineResponse(line.name(), line.rate(), line.amount()))
                         .toList(),
                 entity.getFeeLines().stream()
-                        .map(line -> new FeeLine(line.name(), line.amount()))
+                        .map(line -> new FeeLineResponse(line.name(), line.amount()))
                         .toList(),
                 jsonMapper.readTree(entity.getMetadata()),
                 entity.getCreatedAt());

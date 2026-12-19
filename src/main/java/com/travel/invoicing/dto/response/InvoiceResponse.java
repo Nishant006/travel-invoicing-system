@@ -1,8 +1,5 @@
 package com.travel.invoicing.dto.response;
 
-import com.travel.invoicing.model.FeeLine;
-import com.travel.invoicing.model.TaxLine;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -13,6 +10,6 @@ public record InvoiceResponse(
         String currency,
         Instant createdAt,
         List<InvoiceLineResponse> lines,
-        List<TaxLine> taxRollup,
-        List<FeeLine> feeRollup,
+        List<TaxLineResponse> taxRollup,
+        List<FeeLineResponse> feeRollup,
         Map<String, BigDecimal> totals) {}

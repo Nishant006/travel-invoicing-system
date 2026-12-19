@@ -36,11 +36,11 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   ├── TravelInvoicingApplication.java
 │   ├── config/
 │   ├── controller/
-│   ├── dto/{request,response}/
+│   ├── dto/{request,response}/    # request/metadata: typed metadata validated on input
 │   ├── entity/
 │   ├── exception/
 │   ├── mapper/
-│   ├── model/metadata/
+│   ├── model/                     # shared enums
 │   ├── repository/
 │   ├── service/impl/
 │   ├── util/

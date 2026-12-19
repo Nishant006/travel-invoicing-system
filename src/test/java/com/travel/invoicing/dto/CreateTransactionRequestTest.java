@@ -2,11 +2,12 @@ package com.travel.invoicing.dto;
 
 import com.travel.invoicing.AbstractJsonBindingTest;
 import com.travel.invoicing.dto.request.CreateTransactionRequest;
+import com.travel.invoicing.dto.request.metadata.FlightMetadata;
+import com.travel.invoicing.dto.request.metadata.HotelMetadata;
+import com.travel.invoicing.dto.request.metadata.NavanFeeMetadata;
+import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
 import com.travel.invoicing.model.FeeKind;
 import com.travel.invoicing.model.TransactionType;
-import com.travel.invoicing.model.metadata.FlightMetadata;
-import com.travel.invoicing.model.metadata.HotelMetadata;
-import com.travel.invoicing.model.metadata.NavanFeeMetadata;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -42,7 +43,7 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
         CreateTransactionRequest request = bind(seed(seed), CreateTransactionRequest.class);
 
         assertThat(request.type()).isEqualTo(type);
-        assertThat(request.metadata()).isInstanceOf(type.metadataType());
+        assertThat(request.metadata()).isInstanceOf(TransactionMetadata.typeFor(type));
         assertThat(violations(request)).isEmpty();
     }
 

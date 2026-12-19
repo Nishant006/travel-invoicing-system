@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
-import com.travel.invoicing.model.FeeLine;
-import com.travel.invoicing.model.TaxLine;
 import com.travel.invoicing.validation.ValidMoneyAmount;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -28,10 +26,10 @@ public final class UpdateTransactionRequest {
     private BigDecimal total;
 
     @JsonSetter(nulls = Nulls.FAIL)
-    private List<@NotNull @Valid TaxLine> taxLines;
+    private List<@NotNull @Valid TaxLineRequest> taxLines;
 
     @JsonSetter(nulls = Nulls.FAIL)
-    private List<@NotNull @Valid FeeLine> feeLines;
+    private List<@NotNull @Valid FeeLineRequest> feeLines;
 
     @JsonProperty
     private JsonNode metadata;
@@ -58,11 +56,11 @@ public final class UpdateTransactionRequest {
         return total;
     }
 
-    public List<TaxLine> taxLines() {
+    public List<TaxLineRequest> taxLines() {
         return taxLines;
     }
 
-    public List<FeeLine> feeLines() {
+    public List<FeeLineRequest> feeLines() {
         return feeLines;
     }
 

@@ -2,6 +2,7 @@ package com.travel.invoicing.service.impl;
 
 import com.travel.invoicing.dto.request.CreateTransactionRequest;
 import com.travel.invoicing.dto.request.UpdateTransactionRequest;
+import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
 import com.travel.invoicing.dto.response.PageResponse;
 import com.travel.invoicing.dto.response.TransactionResponse;
 import com.travel.invoicing.dto.response.TransactionSummaryResponse;
@@ -10,7 +11,6 @@ import com.travel.invoicing.exception.DuplicateTransactionException;
 import com.travel.invoicing.exception.ResourceNotFoundException;
 import com.travel.invoicing.exception.TransactionAlreadyInvoicedException;
 import com.travel.invoicing.mapper.TransactionMapper;
-import com.travel.invoicing.model.metadata.TransactionMetadata;
 import com.travel.invoicing.repository.InvoiceRepository;
 import com.travel.invoicing.repository.TransactionRepository;
 import com.travel.invoicing.service.IdGenerator;

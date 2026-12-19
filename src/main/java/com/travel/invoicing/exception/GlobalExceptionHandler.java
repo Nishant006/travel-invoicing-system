@@ -1,7 +1,7 @@
 package com.travel.invoicing.exception;
 
+import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
 import com.travel.invoicing.model.TransactionType;
-import com.travel.invoicing.model.metadata.TransactionMetadata;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
