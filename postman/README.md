@@ -27,7 +27,9 @@ docker run --rm --add-host host.docker.internal:host-gateway -v "$PWD/postman:/e
 | 99 Cleanup | 4 | Deletes the remaining seed transactions |
 
 Folders depend on each other through collection variables (`flightId`,
-`invoiceId`, …), so run them in order.
+`invoiceId`, …), so run them in order. A collection-level pre-request guard skips any
+request whose `{{id}}` variables (or `runId`, for seed bodies) are unset and fails
+with the request to run first, e.g. `flightId is not set: run 01 Transactions › Create › Create flight first`.
 
 The six seeds of `fixtures/task-b/seed-payloads.json` are stored verbatim as
 collection variables `seed_flight`, `seed_hotel`, `seed_rail`, `seed_trip_fee`,

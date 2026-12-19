@@ -2206,6 +2206,28 @@
       ]
     }
   ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const setBy = { runId: \"00 Health \u203a Health is UP\", flightId: \"01 Transactions \u203a Create \u203a Create flight\", hotelId: \"01 Transactions \u203a Create \u203a Create hotel\",",
+          "  railId: \"01 Transactions \u203a Create \u203a Create rail\", tripFeeId: \"01 Transactions \u203a Create \u203a Create trip_fee\", agentCallFeeId: \"01 Transactions \u203a Create \u203a Create agent_call_fee\",",
+          "  invoiceId: \"02 Invoices \u203a Create \u203a Create trip invoice\", singleInvoiceId: \"02 Invoices \u203a Create \u203a Create single-id invoice\",",
+          "  eurFeeId: \"05 Validation errors \u203a Create EUR fee\", usdFeeId: \"05 Validation errors \u203a Create USD fee\" };",
+          "const text = pm.request.url.toString() + \" \" + ((pm.request.body && pm.request.body.raw) || \"\");",
+          "const used = [...text.matchAll(/\\{\\{([^{}]+)\\}\\}/g)].map(m => m[1].startsWith(\"seed_\") ? \"runId\" : m[1]);",
+          "const missing = [...new Set(used)].filter(n => n !== \"baseUrl\" && !n.startsWith(\"$\") && !pm.collectionVariables.get(n) && !pm.environment.get(n));",
+          "if (missing.length) {",
+          "  const msg = missing.map(n => `${n} is not set: run ${setBy[n] || \"the request that sets it\"} first`).join(\"; \");",
+          "  pm.test(`Skipped: ${msg}`, () => { throw new Error(msg); });",
+          "  pm.execution.skipRequest();",
+          "}"
+        ]
+      }
+    }
+  ],
   "variable": [
     {
       "key": "baseUrl",
