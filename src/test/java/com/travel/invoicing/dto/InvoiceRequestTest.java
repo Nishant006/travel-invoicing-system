@@ -4,6 +4,9 @@ import com.travel.invoicing.AbstractJsonBindingTest;
 import com.travel.invoicing.dto.request.InvoiceRequest;
 import org.junit.jupiter.api.Test;
 
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class InvoiceRequestTest extends AbstractJsonBindingTest {
@@ -42,5 +45,17 @@ class InvoiceRequestTest extends AbstractJsonBindingTest {
                 .containsExactly("transactionIds[1].<list element>");
         assertThat(violations(bind("{\"transaction_id\": \"  \"}", InvoiceRequest.class)))
                 .containsExactly("transactionId");
+    }
+
+    @Test
+    void listIsCappedAtOneThousandIds() {
+        assertThat(violations(bind(idsBody(1000), InvoiceRequest.class))).isEmpty();
+        assertThat(violations(bind(idsBody(1001), InvoiceRequest.class))).containsExactly("transactionIds");
+    }
+
+    private static String idsBody(int count) {
+        return IntStream.range(0, count)
+                .mapToObj(i -> "\"txn_" + i + "\"")
+                .collect(Collectors.joining(",", "{\"transaction_ids\": [", "]}"));
     }
 }

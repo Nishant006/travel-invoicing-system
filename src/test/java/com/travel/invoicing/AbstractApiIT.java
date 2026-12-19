@@ -31,11 +31,6 @@ public abstract class AbstractApiIT {
 
     protected RestTestClient client;
 
-    protected static JsonNode json(RestTestClient.ResponseSpec response, JsonMapper mapper) {
-        String body = response.returnResult(String.class).getResponseBody();
-        return mapper.readTree(body);
-    }
-
     protected static List<String> errors(JsonNode problem) {
         return problem.get("errors")
                 .valueStream()
@@ -94,7 +89,7 @@ public abstract class AbstractApiIT {
     }
 
     protected JsonNode body(RestTestClient.ResponseSpec response) {
-        return json(response, mapper);
+        return mapper.readTree(response.returnResult(String.class).getResponseBody());
     }
 
     protected JsonNode assertProblem(RestTestClient.ResponseSpec response, HttpStatus status, String detail) {

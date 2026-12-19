@@ -50,7 +50,7 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   ├── ArchitectureTest.java       # ArchUnit layering rules
 │   ├── TravelInvoicingApplicationIT.java
 │   └── {controller,dto,service,repository,concurrency,validation}/
-├── tests/                         # Required coverage and HTTP walkthrough slot
+├── tests/                         # Map of the brief's required tests
 ├── ARCHITECTURE.md
 ├── Dockerfile
 ├── docker-compose.yml
@@ -125,7 +125,9 @@ the tests to the required coverage. The executable jar is
 Run from the repository root against a fresh database (`docker compose down -v`
 resets it), with `curl` and `jq` installed. Request bodies come from
 `fixtures/task-b/seed-payloads.json`; server ids are kept in shell variables.
-Errors are `application/problem+json`.
+Application errors (400, 404, 409) are `application/problem+json`; framework
+rejections such as an unknown route or a non-numeric `limit` keep Spring Boot's
+default JSON error body.
 
 ```bash
 BASE=http://localhost:8081

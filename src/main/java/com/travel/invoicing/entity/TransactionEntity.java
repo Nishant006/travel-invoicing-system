@@ -9,6 +9,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
@@ -44,14 +46,16 @@ public class TransactionEntity extends AbstractTimestampedEntity {
     private String metadata;
 
     @ElementCollection
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @CollectionTable(name = "transaction_tax_lines", joinColumns = @JoinColumn(name = "transaction_id"))
     @OrderColumn(name = "position")
-    private final List<TaxLineEmbeddable> taxLines = new ArrayList<>();
+    private List<TaxLineEmbeddable> taxLines = new ArrayList<>();
 
     @ElementCollection
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @CollectionTable(name = "transaction_fee_lines", joinColumns = @JoinColumn(name = "transaction_id"))
     @OrderColumn(name = "position")
-    private final List<FeeLineEmbeddable> feeLines = new ArrayList<>();
+    private List<FeeLineEmbeddable> feeLines = new ArrayList<>();
 
     protected TransactionEntity() {}
 

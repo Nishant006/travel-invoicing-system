@@ -12,7 +12,7 @@ public record InvoiceRequest(
         @Pattern(regexp = ".*\\S.*", message = "must not be blank")
         String transactionId,
 
-        @Size(min = 1) List<@NotBlank String> transactionIds) {
+        @Size(min = 1, max = 1000) List<@NotBlank String> transactionIds) {
 
     @JsonIgnore
     @AssertTrue(message = "exactly one of transaction_id or transaction_ids is required")

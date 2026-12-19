@@ -1,9 +1,11 @@
 package com.travel.invoicing.controller;
 
 import com.travel.invoicing.AbstractApiIT;
+import com.travel.invoicing.SqlStatementRecorder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
@@ -16,6 +18,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TransactionMutationIT extends AbstractApiIT {
+
+    @Autowired
+    SqlStatementRecorder sql;
 
     private static final String MISSING_ID = "txn_00000000-0000-0000-0000-000000000000";
 
@@ -151,8 +156,13 @@ class TransactionMutationIT extends AbstractApiIT {
     void deleteRemovesAnUninvoicedTransactionAndItsLines() throws Exception {
         String id = create(seed("flight"));
         String other = create(seed("trip_fee"));
+        sql.clear();
 
         delete("/transactions/" + id).expectStatus().isNoContent().expectBody().isEmpty();
+
+        assertThat(sql.statements())
+                .filteredOn(s -> s.startsWith("delete"))
+                .containsExactly("delete from transactions where id=?");
 
         get("/transactions/" + id).expectStatus().isNotFound();
         get("/transactions/" + other).expectStatus().isOk();

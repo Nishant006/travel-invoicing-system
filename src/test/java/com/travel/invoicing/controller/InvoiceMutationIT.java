@@ -1,7 +1,9 @@
 package com.travel.invoicing.controller;
 
 import com.travel.invoicing.AbstractApiIT;
+import com.travel.invoicing.SqlStatementRecorder;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -15,6 +17,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class InvoiceMutationIT extends AbstractApiIT {
+
+    @Autowired
+    SqlStatementRecorder sql;
 
     private static final String MISSING_INVOICE = "inv_missing";
 
@@ -138,12 +143,17 @@ class InvoiceMutationIT extends AbstractApiIT {
                 create(seed("trip_fee")),
                 create(seed("agent_call_fee")));
         String invoiceId = invoice(transactionIds);
+        sql.clear();
 
         delete("/invoices/" + invoiceId)
                 .expectStatus()
                 .isNoContent()
                 .expectBody()
                 .isEmpty();
+
+        assertThat(sql.statements())
+                .filteredOn(s -> s.startsWith("delete"))
+                .containsExactly("delete from invoices where id=?");
 
         assertProblem(get("/invoices/" + invoiceId), HttpStatus.NOT_FOUND, "Invoice " + invoiceId + " not found");
         for (String transactionId : transactionIds) {

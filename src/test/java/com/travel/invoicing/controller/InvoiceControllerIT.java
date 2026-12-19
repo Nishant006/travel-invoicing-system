@@ -16,6 +16,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -233,7 +235,10 @@ class InvoiceControllerIT extends AbstractApiIT {
                 "{\"transaction_id\":\"txn_a\",\"transaction_ids\":[\"txn_b\"]}",
                 "{\"transaction_ids\":[]}",
                 "{\"transaction_id\":\"  \"}",
-                "{\"transaction_ids\":[\"txn_a\",\" \"]}");
+                "{\"transaction_ids\":[\"txn_a\",\" \"]}",
+                IntStream.range(0, 1001)
+                        .mapToObj(i -> "\"txn_" + i + "\"")
+                        .collect(Collectors.joining(",", "{\"transaction_ids\":[", "]}")));
 
         for (String requestBody : bodies) {
             JsonNode problem = assertProblem(postJson("/invoices", requestBody), HttpStatus.BAD_REQUEST, null);

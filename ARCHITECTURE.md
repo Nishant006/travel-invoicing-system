@@ -78,6 +78,9 @@ Repeating a body therefore stores exactly one row.
   `SELECT … FOR NO KEY UPDATE` row locks in a fixed order: the invoice, then
   its transactions in ascending id order. This order prevents deadlocks, and
   last write wins without tearing. Tests: `concurrency/*IT`.
+- An invoice request takes at most 1000 `transaction_ids` (more → 400), which
+  bounds the rows one request locks and stays far below PostgreSQL's
+  bind-parameter limit.
 - Indexes:
   - primary keys back `GET /transactions/{id}` and `GET /invoices/{id}`;
   - `uq_transactions_external_id` handles duplicates;

@@ -210,7 +210,7 @@ class TransactionControllerIT extends AbstractApiIT {
 
     @Test
     void malformedJsonIsRejected() {
-        JsonNode problem = json(postJson("/transactions", "{\"type\":"), mapper);
+        JsonNode problem = body(postJson("/transactions", "{\"type\":"));
         assertThat(problem.get("status").asInt()).isEqualTo(400);
         assertThat(problem.get("detail").asString()).isEqualTo("Failed to read request.");
     }
