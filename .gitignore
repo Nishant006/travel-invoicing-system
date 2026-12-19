@@ -24,3 +24,6 @@ graphify-out/
 
 # Local-only working docs (Task B spec/plan/logs); not published
 features/
+
+# Task brief kept local
+fixtures/task-b-travel-inventory-invoice-CANDIDATE.md

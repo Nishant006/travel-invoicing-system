@@ -3,6 +3,16 @@ spring:
     name: travel-invoicing
   jackson:
     property-naming-strategy: SNAKE_CASE
+    mapper:
+      allow-coercion-of-scalars: false
+    deserialization:
+      accept-float-as-int: false
+      use-big-decimal-for-floats: true
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
+    write:
+      write-bigdecimal-as-plain: true
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:travel}}
     username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:travel}}
@@ -24,20 +34,19 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
-          # Batched inserts of lines/snapshots; pairs with the pooled sequence (D26).
           batch_size: 50
         order_inserts: true
-        # Loads lines/rollups of many parents in one IN query instead of N+1 (L171).
         default_batch_fetch_size: 50
   lifecycle:
     timeout-per-shutdown-phase: 25s
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
 
 server:
   port: ${SERVER_PORT:${APP_PORT:8081}}
   shutdown: graceful
-  error:
-    include-message: never
-    include-stacktrace: never
 
 management:
   endpoints:

@@ -1,6 +1,3 @@
--- Invoices are frozen snapshots: every billed value is copied, never joined live
--- (brief L141, L164; decisions D03, D15, D17, D26).
-
 CREATE TABLE invoices (
     id           VARCHAR(40)    NOT NULL,
     currency     VARCHAR(3)     NOT NULL,
@@ -13,7 +10,6 @@ CREATE TABLE invoices (
 
 CREATE INDEX ix_invoices_created_at_id ON invoices (created_at DESC, id DESC);
 
--- Pooled allocation (INCREMENT BY 50) keeps JDBC insert batching available (D26).
 CREATE SEQUENCE invoice_lines_id_seq INCREMENT BY 50;
 
 CREATE TABLE invoice_lines (
@@ -40,7 +36,6 @@ CREATE TABLE invoice_lines (
     CONSTRAINT ck_invoice_lines_metadata CHECK (jsonb_typeof(metadata) = 'object')
 );
 
--- "Is this transaction on an invoice?" (brief L181).
 CREATE INDEX ix_invoice_lines_transaction_id ON invoice_lines (transaction_id);
 
 CREATE TABLE invoice_line_tax_lines (

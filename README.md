@@ -1,10 +1,11 @@
 # Travel Invoicing System
 
-**Scaffold only.** A separate Java/Spring project for Take-home B: structured
+**Work in progress.** A separate Java/Spring project for Take-home B: structured
 flight, hotel, rail, and Navan fee transactions, plus frozen invoice snapshots.
 The source folder's name mentions inventory, but the assignment explicitly
-excludes inventory. No transaction or invoice endpoint, domain table, duplicate
-handling, or snapshot behavior is implemented yet.
+excludes inventory. Implemented so far: the schema, `POST /transactions` with
+duplicate `external_id` handling, and `GET /transactions/{id}`. Invoice
+endpoints and the remaining transaction operations are not implemented yet.
 
 This foundation follows the airline-ticketing-system's package layering,
 Maven wrapper, PostgreSQL, Flyway, Docker, and unit/integration test split. It
@@ -37,17 +38,17 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   ├── dto/{request,response}/
 │   ├── entity/
 │   ├── exception/
+│   ├── mapper/
 │   ├── model/metadata/
 │   ├── repository/
 │   ├── service/impl/
+│   ├── util/
 │   └── validation/
 ├── src/main/resources/application.yml
 ├── src/test/java/com/travel/invoicing/
 │   ├── FixtureIntegrityTest.java
-│   ├── ScaffoldApplicationTest.java
 │   ├── TravelInvoicingApplicationIT.java
-│   └── {controller,service,repository,concurrency}/
-├── src/test/resources/
+│   └── {controller,dto,model,service,repository,concurrency,validation}/
 ├── tests/                         # Required coverage and HTTP walkthrough slot
 ├── ARCHITECTURE.md
 ├── Dockerfile
@@ -56,9 +57,6 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 ├── mvnw.cmd
 └── pom.xml
 ```
-
-Java package descriptors preserve the intended seams without dummy services or
-success-shaped endpoint stubs. Design and implementation planning are deferred.
 
 ## Run the scaffold
 
@@ -73,7 +71,7 @@ curl --fail http://localhost:8081/health
 curl --fail http://localhost:8081/health/readiness
 ```
 
-Only health endpoints are currently available. Readiness checks PostgreSQL;
+Readiness checks PostgreSQL;
 liveness at `/health/liveness` is independent of database availability.
 Compose persists PostgreSQL in a named volume and binds local ports to loopback.
 Defaults are application `8081`, database `5433`, database/user/password `travel`,
@@ -108,13 +106,12 @@ and coverage reporting. Integration tests require a running Docker daemon.
 GitHub Actions is configured to run the same command on an Ubuntu runner.
 
 ```bash
-./mvnw test                   # Fixture integrity and HTTP boot smoke; no Docker
+./mvnw test                   # Unit, JSON binding and fixture tests; no Docker
 ./mvnw verify -DskipITs       # Build/format/coverage checks without PostgreSQL ITs
 ./mvnw spotless:apply         # Apply the Java formatter
 ```
 
-The Docker-independent boot smoke excludes datasource autoconfiguration only in
-that test. Runtime configuration and PostgreSQL integration tests do not use an
+Runtime configuration and PostgreSQL integration tests do not use an
 in-memory database or silently ignore database failures.
 The present tests do **not** satisfy the assignment's business acceptance suite;
 see [required coverage](tests/README.md).

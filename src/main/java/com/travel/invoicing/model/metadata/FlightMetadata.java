@@ -7,21 +7,23 @@ import com.travel.invoicing.validation.ValidMoneyAmount;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
-/** Flight: origin/destination, fare and coupons (brief L91); empty coupons allowed (OQ-3). */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record FlightMetadata(
-    @NotBlank String origin,
-    @NotBlank String destination,
-    @NotNull @ValidMoneyAmount BigDecimal fare,
-    @NotNull List<@NotNull @Valid FlightCoupon> coupons,
-    @JsonAnySetter @JsonAnyGetter Map<String, Object> additionalProperties)
-    implements TransactionMetadata {
+        @NotBlank String origin,
+        @NotBlank String destination,
+        @NotNull @ValidMoneyAmount BigDecimal fare,
+        @NotNull List<@NotNull @Valid FlightCoupon> coupons,
+        @JsonAnySetter @JsonAnyGetter Map<String, Object> additionalProperties)
+        implements TransactionMetadata {
 
-  public FlightMetadata {
-    additionalProperties = AdditionalPropertiesUtils.orEmpty(additionalProperties);
-  }
+    public FlightMetadata {
+        additionalProperties = Objects.requireNonNullElseGet(additionalProperties, LinkedHashMap::new);
+    }
 }

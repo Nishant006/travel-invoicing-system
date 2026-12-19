@@ -1,6 +1,3 @@
--- Travel transactions: identity, money and tax/fee lines are real columns/tables;
--- only the type-specific breakdown is JSONB (brief L98; decisions D05, D14, D26).
-
 CREATE TABLE transactions (
     id           VARCHAR(40)    NOT NULL,
     external_id  VARCHAR(255)   NOT NULL,

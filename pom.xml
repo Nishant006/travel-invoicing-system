@@ -93,9 +93,6 @@
     </resources>
     <testResources>
       <testResource>
-        <directory>src/test/resources</directory>
-      </testResource>
-      <testResource>
         <directory>fixtures</directory>
         <targetPath>fixtures</targetPath>
         <includes>
@@ -127,7 +124,10 @@
         <version>${spotless.version}</version>
         <configuration>
           <java>
-            <googleJavaFormat/>
+            <palantirJavaFormat/>
+            <importOrder>
+              <order>,javax|java,\#</order>
+            </importOrder>
             <removeUnusedImports/>
             <trimTrailingWhitespace/>
             <endWithNewline/>

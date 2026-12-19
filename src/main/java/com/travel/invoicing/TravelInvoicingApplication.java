@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 @ConfigurationPropertiesScan
 public class TravelInvoicingApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(TravelInvoicingApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(TravelInvoicingApplication.class, args);
+    }
 }
