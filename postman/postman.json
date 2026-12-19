@@ -7,9 +7,7 @@
   },
   "item": [
     {
-      "id": "2bb24e8a-b378-5e09-8ab2-f674c40e1231",
-      "name": "01 Walkthrough",
-      "description": "Seeds -> duplicate -> get/list -> trip and single-id invoices -> billed 409s -> invoice PATCH/DELETE -> cleanup.",
+      "name": "00 Health",
       "item": [
         {
           "id": "44ebcd26-6eeb-5549-8137-a36c512cba36",
@@ -58,641 +56,662 @@
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "01 Transactions",
+      "item": [
         {
-          "id": "674e61b2-6090-5b18-8681-463b22eeff21",
-          "name": "Create flight",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"type\": \"flight\",\n  \"external_id\": \"flight-TXL-LHR-2026-03-11-{{runId}}\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T06:40:00Z\",\n  \"total\": 220.0,\n  \"tax_lines\": [\n    {\n      \"name\": \"Airport tax\",\n      \"amount\": 15.0\n    }\n  ],\n  \"fee_lines\": [\n    {\n      \"name\": \"YQ\",\n      \"amount\": 25.0\n    }\n  ],\n  \"metadata\": {\n    \"origin\": \"TXL\",\n    \"destination\": \"LHR\",\n    \"fare\": 180.0,\n    \"coupons\": [\n      {\n        \"carrier\": \"BA\",\n        \"flight_number\": \"BA982\",\n        \"from\": \"TXL\",\n        \"to\": \"LHR\",\n        \"departure\": \"2026-03-11T07:00:00Z\",\n        \"arrival\": \"2026-03-11T08:20:00Z\"\n      }\n    ]\n  }\n}"
-            }
-          },
-          "response": [],
-          "event": [
+          "name": "Create",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "id": "82647b47-3558-5b52-9ee4-25bf27afb071",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"server id and stored body\", () => {",
-                  "  pm.expect(body.id).to.match(/^txn_/);",
-                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
-                  "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"flight-TXL-LHR-2026-03-11-{{runId}}\"));",
-                  "  pm.expect(body.total).to.eql(220);",
-                  "});",
-                  "pm.test(\"coupons with flight number\", () => pm.expect(body.metadata.coupons[0].flight_number).to.eql(\"BA982\"));",
-                  "pm.collectionVariables.set(\"flightId\", body.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "94715e4c-71c8-5fc5-8e09-47e1406eeb03",
-          "name": "Create hotel",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"type\": \"hotel\",\n  \"external_id\": \"hotel-LON-2026-03-11-{{runId}}\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T15:00:00Z\",\n  \"total\": 331.7,\n  \"tax_lines\": [\n    {\n      \"name\": \"VAT\",\n      \"rate\": 0.07,\n      \"amount\": 21.7\n    }\n  ],\n  \"fee_lines\": [],\n  \"metadata\": {\n    \"name\": \"Hotel Mitte London\",\n    \"address\": {\n      \"street\": \"12 Kingsway\",\n      \"city\": \"London\",\n      \"country\": \"GB\"\n    },\n    \"check_in\": \"2026-03-11\",\n    \"check_out\": \"2026-03-13\",\n    \"nights\": 2,\n    \"room_rate_per_night\": 140.0,\n    \"extras\": [\n      {\n        \"name\": \"Breakfast\",\n        \"amount\": 30.0\n      }\n    ]\n  }\n}"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "0038aedf-7cbc-521c-8021-e2cdd256b826",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"server id and stored body\", () => {",
-                  "  pm.expect(body.id).to.match(/^txn_/);",
-                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
-                  "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"hotel-LON-2026-03-11-{{runId}}\"));",
-                  "  pm.expect(body.total).to.eql(331.7);",
-                  "});",
-                  "pm.test(\"hotel name and address\", () => { pm.expect(body.metadata.name).to.eql(\"Hotel Mitte London\"); pm.expect(body.metadata.address.city).to.eql(\"London\"); });",
-                  "pm.collectionVariables.set(\"hotelId\", body.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "656c83b5-04e6-5af8-821f-d8bb70297436",
-          "name": "Create rail",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"type\": \"rail\",\n  \"external_id\": \"rail-STP-PAR-2026-03-13-{{runId}}\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-13T09:00:00Z\",\n  \"total\": 94.0,\n  \"tax_lines\": [],\n  \"fee_lines\": [\n    {\n      \"name\": \"Booking fee\",\n      \"amount\": 4.0\n    }\n  ],\n  \"metadata\": {\n    \"legs\": [\n      {\n        \"origin\": \"London St Pancras\",\n        \"destination\": \"Lille Europe\",\n        \"departure\": \"2026-03-13T09:00:00Z\",\n        \"arrival\": \"2026-03-13T10:30:00Z\",\n        \"train_number\": \"EST9108\",\n        \"class\": \"standard\"\n      },\n      {\n        \"origin\": \"Lille Europe\",\n        \"destination\": \"Paris Nord\",\n        \"departure\": \"2026-03-13T11:00:00Z\",\n        \"arrival\": \"2026-03-13T12:05:00Z\",\n        \"train_number\": \"EST9122\",\n        \"class\": \"standard\"\n      }\n    ]\n  }\n}"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "09b1240d-4719-5f3a-8502-fefed337de6f",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"server id and stored body\", () => {",
-                  "  pm.expect(body.id).to.match(/^txn_/);",
-                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
-                  "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"rail-STP-PAR-2026-03-13-{{runId}}\"));",
-                  "  pm.expect(body.total).to.eql(94);",
-                  "});",
-                  "pm.test(\"rail legs\", () => pm.expect(body.metadata.legs).to.have.lengthOf.at.least(2));",
-                  "pm.collectionVariables.set(\"railId\", body.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "c0f83684-e5dc-50a0-b635-fc482dcad32b",
-          "name": "Create trip_fee",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"type\": \"navan_fee\",\n  \"external_id\": \"navan-trip-fee-2026-03-11-{{runId}}\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T06:40:00Z\",\n  \"total\": 25.0,\n  \"tax_lines\": [],\n  \"fee_lines\": [],\n  \"metadata\": {\n    \"fee_kind\": \"trip_fee\",\n    \"description\": \"Navan trip fee\",\n    \"related_external_id\": \"flight-TXL-LHR-2026-03-11-{{runId}}\"\n  }\n}"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "1cd156c1-5266-5836-a9f1-44e14f8ffbdd",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"server id and stored body\", () => {",
-                  "  pm.expect(body.id).to.match(/^txn_/);",
-                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
-                  "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"navan-trip-fee-2026-03-11-{{runId}}\"));",
-                  "  pm.expect(body.total).to.eql(25);",
-                  "});",
-                  "pm.test(\"fee kind\", () => pm.expect(body.metadata.fee_kind).to.eql(\"trip_fee\"));",
-                  "pm.collectionVariables.set(\"tripFeeId\", body.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "9148c059-73c2-513e-b240-888312c6d7b5",
-          "name": "Create agent_call_fee",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"type\": \"navan_fee\",\n  \"external_id\": \"navan-agent-call-2026-03-11-{{runId}}\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T18:00:00Z\",\n  \"total\": 15.0,\n  \"tax_lines\": [],\n  \"fee_lines\": [],\n  \"metadata\": {\n    \"fee_kind\": \"agent_call_fee\",\n    \"description\": \"Agent fee for support call\",\n    \"related_external_id\": \"hotel-LON-2026-03-11-{{runId}}\"\n  }\n}"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "146a7a6c-110f-548d-95d5-e23543e7d668",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"server id and stored body\", () => {",
-                  "  pm.expect(body.id).to.match(/^txn_/);",
-                  "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
-                  "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"navan-agent-call-2026-03-11-{{runId}}\"));",
-                  "  pm.expect(body.total).to.eql(15);",
-                  "});",
-                  "pm.test(\"fee kind\", () => pm.expect(body.metadata.fee_kind).to.eql(\"agent_call_fee\"));",
-                  "pm.collectionVariables.set(\"agentCallFeeId\", body.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "8fc51e2c-1b07-578e-a738-8081e61de223",
-          "name": "Duplicate flight is rejected with the existing id",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"comment\": \"POST this after `flight`. Same external_id \\u2014 must not create a second row.\",\n  \"type\": \"flight\",\n  \"external_id\": \"flight-TXL-LHR-2026-03-11-{{runId}}\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T06:40:00Z\",\n  \"total\": 220.0,\n  \"tax_lines\": [\n    {\n      \"name\": \"Airport tax\",\n      \"amount\": 15.0\n    }\n  ],\n  \"fee_lines\": [\n    {\n      \"name\": \"YQ\",\n      \"amount\": 25.0\n    }\n  ],\n  \"metadata\": {\n    \"origin\": \"TXL\",\n    \"destination\": \"LHR\",\n    \"fare\": 180.0,\n    \"coupons\": []\n  }\n}"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "0b993813-febe-5f09-bd11-0c93513b6387",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
-                  "pm.test(\"existing id\", () => pm.expect(pm.response.json().existing_id).to.eql(pm.collectionVariables.get(\"flightId\")));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "50117d70-a911-5d2c-8cee-789ca7e5239c",
-          "name": "Get flight round-trips the stored structure",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions/{{flightId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions",
-                "{{flightId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "03c99def-416a-50f1-8ac1-9769b3b23000",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"taxes, fees and metadata\", () => {",
-                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get(\"flightId\"));",
-                  "  pm.expect(body.tax_lines).to.be.an(\"array\").that.is.not.empty;",
-                  "  pm.expect(body.fee_lines).to.be.an(\"array\").that.is.not.empty;",
-                  "  pm.expect(body.metadata.origin).to.eql(\"TXL\");",
-                  "  pm.expect(body.metadata.destination).to.eql(\"LHR\");",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "64ebb35e-3ba0-5015-bbff-a2bcdf104451",
-          "name": "List transactions",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions?limit=5&offset=0",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions"
-              ],
-              "query": [
-                {
-                  "key": "limit",
-                  "value": "5"
+              "id": "674e61b2-6090-5b18-8681-463b22eeff21",
+              "name": "Create flight",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": []
                 },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{seed_flight}}"
+                }
+              },
+              "response": [],
+              "event": [
                 {
-                  "key": "offset",
-                  "value": "0"
+                  "listen": "test",
+                  "script": {
+                    "id": "82647b47-3558-5b52-9ee4-25bf27afb071",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"server id and stored body\", () => {",
+                      "  pm.expect(body.id).to.match(/^txn_/);",
+                      "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
+                      "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"flight-TXL-LHR-2026-03-11-{{runId}}\"));",
+                      "  pm.expect(body.total).to.eql(220);",
+                      "});",
+                      "pm.test(\"coupons with flight number\", () => pm.expect(body.metadata.coupons[0].flight_number).to.eql(\"BA982\"));",
+                      "pm.collectionVariables.set(\"flightId\", body.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "94715e4c-71c8-5fc5-8e09-47e1406eeb03",
+              "name": "Create hotel",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{seed_hotel}}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "0038aedf-7cbc-521c-8021-e2cdd256b826",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"server id and stored body\", () => {",
+                      "  pm.expect(body.id).to.match(/^txn_/);",
+                      "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
+                      "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"hotel-LON-2026-03-11-{{runId}}\"));",
+                      "  pm.expect(body.total).to.eql(331.7);",
+                      "});",
+                      "pm.test(\"hotel name and address\", () => { pm.expect(body.metadata.name).to.eql(\"Hotel Mitte London\"); pm.expect(body.metadata.address.city).to.eql(\"London\"); });",
+                      "pm.collectionVariables.set(\"hotelId\", body.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "656c83b5-04e6-5af8-821f-d8bb70297436",
+              "name": "Create rail",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{seed_rail}}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "09b1240d-4719-5f3a-8502-fefed337de6f",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"server id and stored body\", () => {",
+                      "  pm.expect(body.id).to.match(/^txn_/);",
+                      "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
+                      "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"rail-STP-PAR-2026-03-13-{{runId}}\"));",
+                      "  pm.expect(body.total).to.eql(94);",
+                      "});",
+                      "pm.test(\"rail legs\", () => pm.expect(body.metadata.legs).to.have.lengthOf.at.least(2));",
+                      "pm.collectionVariables.set(\"railId\", body.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "c0f83684-e5dc-50a0-b635-fc482dcad32b",
+              "name": "Create trip_fee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{seed_trip_fee}}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "1cd156c1-5266-5836-a9f1-44e14f8ffbdd",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"server id and stored body\", () => {",
+                      "  pm.expect(body.id).to.match(/^txn_/);",
+                      "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
+                      "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"navan-trip-fee-2026-03-11-{{runId}}\"));",
+                      "  pm.expect(body.total).to.eql(25);",
+                      "});",
+                      "pm.test(\"fee kind\", () => pm.expect(body.metadata.fee_kind).to.eql(\"trip_fee\"));",
+                      "pm.collectionVariables.set(\"tripFeeId\", body.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "9148c059-73c2-513e-b240-888312c6d7b5",
+              "name": "Create agent_call_fee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{seed_agent_call_fee}}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "146a7a6c-110f-548d-95d5-e23543e7d668",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"server id and stored body\", () => {",
+                      "  pm.expect(body.id).to.match(/^txn_/);",
+                      "  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/transactions/\" + body.id);",
+                      "  pm.expect(body.external_id).to.eql(pm.variables.replaceIn(\"navan-agent-call-2026-03-11-{{runId}}\"));",
+                      "  pm.expect(body.total).to.eql(15);",
+                      "});",
+                      "pm.test(\"fee kind\", () => pm.expect(body.metadata.fee_kind).to.eql(\"agent_call_fee\"));",
+                      "pm.collectionVariables.set(\"agentCallFeeId\", body.id);"
+                    ]
+                  }
                 }
               ]
             }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "9ee0601a-16fa-5d06-9d2e-d18c8d16ba28",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"bounded page\", () => {",
-                  "  pm.expect(body.items).to.have.lengthOf.at.most(5);",
-                  "  pm.expect(body.limit).to.eql(5);",
-                  "  pm.expect(body.offset).to.eql(0);",
-                  "  pm.expect(body.has_more).to.be.a(\"boolean\");",
-                  "});"
-                ]
-              }
-            }
           ]
         },
         {
-          "id": "c006f909-a3b5-5a19-bcda-c8714fa25c64",
-          "name": "Create trip invoice",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
+          "name": "Duplicate",
+          "item": [
+            {
+              "id": "8fc51e2c-1b07-578e-a738-8081e61de223",
+              "name": "Duplicate flight is rejected with the existing id",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{seed_duplicate_flight}}"
+                }
               },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/invoices",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "invoices"
-              ],
-              "query": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"transaction_ids\": [\n    \"{{flightId}}\",\n    \"{{hotelId}}\",\n    \"{{railId}}\",\n    \"{{tripFeeId}}\",\n    \"{{agentCallFeeId}}\"\n  ]\n}"
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "35395a0f-8974-5079-be5a-87f3c286389d",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"snapshot lines and totals\", () => {",
-                  "  pm.expect(body.id).to.match(/^inv_/);",
-                  "  pm.expect(body.currency).to.eql(\"EUR\");",
-                  "  pm.expect(body.lines).to.have.lengthOf(5);",
-                  "  pm.expect(body.totals).to.eql({ flight: 220, hotel: 331.7, rail: 94, trip_fee: 25, agent_call_fee: 15, grand_total: 685.7 });",
-                  "});",
-                  "pm.test(\"separate tax and fee rollups\", () => {",
-                  "  pm.expect(body.tax_rollup).to.deep.include({ name: \"Airport tax\", amount: 15 });",
-                  "  pm.expect(body.tax_rollup).to.deep.include({ name: \"VAT\", rate: 0.07, amount: 21.7 });",
-                  "  pm.expect(body.fee_rollup).to.deep.include({ name: \"YQ\", amount: 25 });",
-                  "  pm.expect(body.fee_rollup).to.deep.include({ name: \"Booking fee\", amount: 4 });",
-                  "});",
-                  "pm.collectionVariables.set(\"invoiceId\", body.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "6b4ff9fd-1154-55d1-b69f-a5f2252497f9",
-          "name": "Get invoice",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/invoices/{{invoiceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "invoices",
-                "{{invoiceId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "87a08044-e565-5678-a9eb-00b06cdc717d",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"same snapshot\", () => pm.expect(pm.response.json().totals.grand_total).to.eql(685.7));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "c364187d-4bbb-547a-a5e7-7e45fc9783c4",
-          "name": "List invoices",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/invoices?limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "invoices"
-              ],
-              "query": [
+              "response": [],
+              "event": [
                 {
-                  "key": "limit",
-                  "value": "10"
+                  "listen": "test",
+                  "script": {
+                    "id": "0b993813-febe-5f09-bd11-0c93513b6387",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                      "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"existing id\", () => pm.expect(pm.response.json().existing_id).to.eql(pm.collectionVariables.get(\"flightId\")));"
+                    ]
+                  }
                 }
               ]
             }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "a21621ad-7060-5fb2-b96a-e9ff4f8f3f68",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"summary items\", () => {",
-                  "  const items = pm.response.json().items;",
-                  "  pm.expect(items).to.have.lengthOf.at.most(10);",
-                  "  pm.expect(items.map(i => i.id)).to.include(pm.collectionVariables.get(\"invoiceId\"));",
-                  "});"
-                ]
-              }
-            }
           ]
         },
         {
-          "id": "b5afc078-8862-53ef-bed1-e410840b3414",
-          "name": "Create single-id invoice",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
+          "name": "Read",
+          "item": [
+            {
+              "id": "50117d70-a911-5d2c-8cee-789ca7e5239c",
+              "name": "Get flight round-trips the stored structure",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions/{{flightId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions",
+                    "{{flightId}}"
+                  ],
+                  "query": []
+                }
               },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/invoices",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "invoices"
-              ],
-              "query": []
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "03c99def-416a-50f1-8ac1-9769b3b23000",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"taxes, fees and metadata\", () => {",
+                      "  pm.expect(body.id).to.eql(pm.collectionVariables.get(\"flightId\"));",
+                      "  pm.expect(body.tax_lines).to.be.an(\"array\").that.is.not.empty;",
+                      "  pm.expect(body.fee_lines).to.be.an(\"array\").that.is.not.empty;",
+                      "  pm.expect(body.metadata.origin).to.eql(\"TXL\");",
+                      "  pm.expect(body.metadata.destination).to.eql(\"LHR\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"transaction_id\": \"{{railId}}\"\n}"
-            }
-          },
-          "response": [],
-          "event": [
             {
-              "listen": "test",
-              "script": {
-                "id": "85d9b806-f9d0-5441-ab5e-d9b4b0bcc6e7",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"one line\", () => { pm.expect(body.lines).to.have.lengthOf(1); pm.expect(body.totals.grand_total).to.eql(94); });",
-                  "pm.collectionVariables.set(\"singleInvoiceId\", body.id);"
-                ]
-              }
+              "id": "64ebb35e-3ba0-5015-bbff-a2bcdf104451",
+              "name": "List transactions",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/transactions?limit=5&offset=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "transactions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "5"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "9ee0601a-16fa-5d06-9d2e-d18c8d16ba28",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"bounded page\", () => {",
+                      "  pm.expect(body.items).to.have.lengthOf.at.most(5);",
+                      "  pm.expect(body.limit).to.eql(5);",
+                      "  pm.expect(body.offset).to.eql(0);",
+                      "  pm.expect(body.has_more).to.be.a(\"boolean\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const raw = pm.request.body && pm.request.body.raw;",
+              "const m = raw && raw.match(/^\\{\\{(seed_\\w+)\\}\\}$/);",
+              "if (m) {",
+              "  const runId = pm.collectionVariables.get(\"runId\");",
+              "  const body = pm.collectionVariables.get(m[1])",
+              "    .replace(/(\"(?:external_id|related_external_id)\": \"[^\"]*)\"/g, `$1-${runId}\"`);",
+              "  pm.variables.set(m[1], body);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Invoices",
+      "item": [
+        {
+          "name": "Create",
+          "item": [
+            {
+              "id": "c006f909-a3b5-5a19-bcda-c8714fa25c64",
+              "name": "Create trip invoice",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invoices",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invoices"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"transaction_ids\": [\n    \"{{flightId}}\",\n    \"{{hotelId}}\",\n    \"{{railId}}\",\n    \"{{tripFeeId}}\",\n    \"{{agentCallFeeId}}\"\n  ]\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "35395a0f-8974-5079-be5a-87f3c286389d",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"snapshot lines and totals\", () => {",
+                      "  pm.expect(body.id).to.match(/^inv_/);",
+                      "  pm.expect(body.currency).to.eql(\"EUR\");",
+                      "  pm.expect(body.lines).to.have.lengthOf(5);",
+                      "  pm.expect(body.totals).to.eql({ flight: 220, hotel: 331.7, rail: 94, trip_fee: 25, agent_call_fee: 15, grand_total: 685.7 });",
+                      "});",
+                      "pm.test(\"separate tax and fee rollups\", () => {",
+                      "  pm.expect(body.tax_rollup).to.deep.include({ name: \"Airport tax\", amount: 15 });",
+                      "  pm.expect(body.tax_rollup).to.deep.include({ name: \"VAT\", rate: 0.07, amount: 21.7 });",
+                      "  pm.expect(body.fee_rollup).to.deep.include({ name: \"YQ\", amount: 25 });",
+                      "  pm.expect(body.fee_rollup).to.deep.include({ name: \"Booking fee\", amount: 4 });",
+                      "});",
+                      "pm.collectionVariables.set(\"invoiceId\", body.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b5afc078-8862-53ef-bed1-e410840b3414",
+              "name": "Create single-id invoice",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invoices",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invoices"
+                  ],
+                  "query": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"transaction_id\": \"{{railId}}\"\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "85d9b806-f9d0-5441-ab5e-d9b4b0bcc6e7",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"one line\", () => { pm.expect(body.lines).to.have.lengthOf(1); pm.expect(body.totals.grand_total).to.eql(94); });",
+                      "pm.collectionVariables.set(\"singleInvoiceId\", body.id);"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
         {
-          "id": "ae054250-dfdb-5623-8580-f2655e7d9027",
-          "name": "Delete single-id invoice",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/invoices/{{singleInvoiceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "invoices",
-                "{{singleInvoiceId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
+          "name": "Read",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "id": "ba912b08-7008-5aa2-93bf-a978d1c2ddfe",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
+              "id": "6b4ff9fd-1154-55d1-b69f-a5f2252497f9",
+              "name": "Get invoice",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invoices/{{invoiceId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invoices",
+                    "{{invoiceId}}"
+                  ],
+                  "query": []
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "87a08044-e565-5678-a9eb-00b06cdc717d",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"same snapshot\", () => pm.expect(pm.response.json().totals.grand_total).to.eql(685.7));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "c364187d-4bbb-547a-a5e7-7e45fc9783c4",
+              "name": "List invoices",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invoices?limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invoices"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "id": "a21621ad-7060-5fb2-b96a-e9ff4f8f3f68",
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"summary items\", () => {",
+                      "  const items = pm.response.json().items;",
+                      "  pm.expect(items).to.have.lengthOf.at.most(10);",
+                      "  pm.expect(items.map(i => i.id)).to.include(pm.collectionVariables.get(\"invoiceId\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "03 Billed transaction rules (409s)",
+      "item": [
         {
           "id": "a1e3ff9b-f461-5d6f-ba95-bad045be314b",
           "name": "Patch billed flight is rejected",
@@ -810,6 +829,48 @@
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"total 220.00\", () => pm.expect(pm.response.json().total).to.eql(220));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Invoice update & delete",
+      "item": [
+        {
+          "id": "ae054250-dfdb-5623-8580-f2655e7d9027",
+          "name": "Delete single-id invoice",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/invoices/{{singleInvoiceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "invoices",
+                "{{singleInvoiceId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ba912b08-7008-5aa2-93bf-a978d1c2ddfe",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -1099,161 +1160,11 @@
               }
             }
           ]
-        },
-        {
-          "id": "b9cd0063-2403-5ede-b705-d351468bc8b2",
-          "name": "Clean up flight",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions/{{flightId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions",
-                "{{flightId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "29e943c8-0739-5c29-9b08-dda289e46e90",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "5997afe9-fcfc-56a5-ad11-ede585df8ef7",
-          "name": "Clean up hotel",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions/{{hotelId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions",
-                "{{hotelId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "9a767963-be3a-529d-8d8c-38fa6144a3d8",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "cc1686b1-396c-53da-9010-f70790d9aadb",
-          "name": "Clean up rail",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions/{{railId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions",
-                "{{railId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "7fe4faaf-3a0d-5ba1-b5d9-a09f70bf8822",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "24771f86-5ac4-521c-ad40-82c5047578ab",
-          "name": "Clean up trip fee",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/transactions/{{tripFeeId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "transactions",
-                "{{tripFeeId}}"
-              ],
-              "query": []
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "id": "1304b400-f8c7-50c4-ad27-1aadb12782ed",
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
         }
       ]
     },
     {
-      "id": "ff3689c2-9502-5820-aab1-1b91dd841387",
-      "name": "02 Validation errors",
-      "description": "400/404/409 problem responses; mixed currency stores nothing.",
+      "name": "05 Validation errors",
       "item": [
         {
           "id": "713e658f-ee40-56c6-80ca-6c612c8708d5",
@@ -1853,9 +1764,7 @@
       ]
     },
     {
-      "id": "7ae5e16f-02e9-57df-b3be-e832905f477f",
-      "name": "03 Pagination",
-      "description": "Default 50, maximum 100, out-of-range 400.",
+      "name": "06 Pagination",
       "item": [
         {
           "id": "9f59b68c-337d-5c29-8102-9fdeafb5cd1e",
@@ -2142,12 +2051,195 @@
           ]
         }
       ]
+    },
+    {
+      "name": "99 Cleanup",
+      "item": [
+        {
+          "id": "b9cd0063-2403-5ede-b705-d351468bc8b2",
+          "name": "Clean up flight",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{flightId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "{{flightId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "29e943c8-0739-5c29-9b08-dda289e46e90",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "5997afe9-fcfc-56a5-ad11-ede585df8ef7",
+          "name": "Clean up hotel",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{hotelId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "{{hotelId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9a767963-be3a-529d-8d8c-38fa6144a3d8",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "cc1686b1-396c-53da-9010-f70790d9aadb",
+          "name": "Clean up rail",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{railId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "{{railId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7fe4faaf-3a0d-5ba1-b5d9-a09f70bf8822",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "24771f86-5ac4-521c-ad40-82c5047578ab",
+          "name": "Clean up trip fee",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{tripFeeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions",
+                "{{tripFeeId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1304b400-f8c7-50c4-ad27-1aadb12782ed",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:8081"
+    },
+    {
+      "key": "seed_flight",
+      "value": "{\n  \"type\": \"flight\",\n  \"external_id\": \"flight-TXL-LHR-2026-03-11\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T06:40:00Z\",\n  \"total\": 220.0,\n  \"tax_lines\": [\n    {\n      \"name\": \"Airport tax\",\n      \"amount\": 15.0\n    }\n  ],\n  \"fee_lines\": [\n    {\n      \"name\": \"YQ\",\n      \"amount\": 25.0\n    }\n  ],\n  \"metadata\": {\n    \"origin\": \"TXL\",\n    \"destination\": \"LHR\",\n    \"fare\": 180.0,\n    \"coupons\": [\n      {\n        \"carrier\": \"BA\",\n        \"flight_number\": \"BA982\",\n        \"from\": \"TXL\",\n        \"to\": \"LHR\",\n        \"departure\": \"2026-03-11T07:00:00Z\",\n        \"arrival\": \"2026-03-11T08:20:00Z\"\n      }\n    ]\n  }\n}",
+      "type": "string"
+    },
+    {
+      "key": "seed_hotel",
+      "value": "{\n  \"type\": \"hotel\",\n  \"external_id\": \"hotel-LON-2026-03-11\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T15:00:00Z\",\n  \"total\": 331.7,\n  \"tax_lines\": [\n    {\n      \"name\": \"VAT\",\n      \"rate\": 0.07,\n      \"amount\": 21.7\n    }\n  ],\n  \"fee_lines\": [],\n  \"metadata\": {\n    \"name\": \"Hotel Mitte London\",\n    \"address\": {\n      \"street\": \"12 Kingsway\",\n      \"city\": \"London\",\n      \"country\": \"GB\"\n    },\n    \"check_in\": \"2026-03-11\",\n    \"check_out\": \"2026-03-13\",\n    \"nights\": 2,\n    \"room_rate_per_night\": 140.0,\n    \"extras\": [\n      {\n        \"name\": \"Breakfast\",\n        \"amount\": 30.0\n      }\n    ]\n  }\n}",
+      "type": "string"
+    },
+    {
+      "key": "seed_rail",
+      "value": "{\n  \"type\": \"rail\",\n  \"external_id\": \"rail-STP-PAR-2026-03-13\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-13T09:00:00Z\",\n  \"total\": 94.0,\n  \"tax_lines\": [],\n  \"fee_lines\": [\n    {\n      \"name\": \"Booking fee\",\n      \"amount\": 4.0\n    }\n  ],\n  \"metadata\": {\n    \"legs\": [\n      {\n        \"origin\": \"London St Pancras\",\n        \"destination\": \"Lille Europe\",\n        \"departure\": \"2026-03-13T09:00:00Z\",\n        \"arrival\": \"2026-03-13T10:30:00Z\",\n        \"train_number\": \"EST9108\",\n        \"class\": \"standard\"\n      },\n      {\n        \"origin\": \"Lille Europe\",\n        \"destination\": \"Paris Nord\",\n        \"departure\": \"2026-03-13T11:00:00Z\",\n        \"arrival\": \"2026-03-13T12:05:00Z\",\n        \"train_number\": \"EST9122\",\n        \"class\": \"standard\"\n      }\n    ]\n  }\n}",
+      "type": "string"
+    },
+    {
+      "key": "seed_trip_fee",
+      "value": "{\n  \"type\": \"navan_fee\",\n  \"external_id\": \"navan-trip-fee-2026-03-11\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T06:40:00Z\",\n  \"total\": 25.0,\n  \"tax_lines\": [],\n  \"fee_lines\": [],\n  \"metadata\": {\n    \"fee_kind\": \"trip_fee\",\n    \"description\": \"Navan trip fee\",\n    \"related_external_id\": \"flight-TXL-LHR-2026-03-11\"\n  }\n}",
+      "type": "string"
+    },
+    {
+      "key": "seed_agent_call_fee",
+      "value": "{\n  \"type\": \"navan_fee\",\n  \"external_id\": \"navan-agent-call-2026-03-11\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T18:00:00Z\",\n  \"total\": 15.0,\n  \"tax_lines\": [],\n  \"fee_lines\": [],\n  \"metadata\": {\n    \"fee_kind\": \"agent_call_fee\",\n    \"description\": \"Agent fee for support call\",\n    \"related_external_id\": \"hotel-LON-2026-03-11\"\n  }\n}",
+      "type": "string"
+    },
+    {
+      "key": "seed_duplicate_flight",
+      "value": "{\n  \"comment\": \"POST this after `flight`. Same external_id \u2014 must not create a second row.\",\n  \"type\": \"flight\",\n  \"external_id\": \"flight-TXL-LHR-2026-03-11\",\n  \"currency\": \"EUR\",\n  \"occurred_at\": \"2026-03-11T06:40:00Z\",\n  \"total\": 220.0,\n  \"tax_lines\": [\n    {\n      \"name\": \"Airport tax\",\n      \"amount\": 15.0\n    }\n  ],\n  \"fee_lines\": [\n    {\n      \"name\": \"YQ\",\n      \"amount\": 25.0\n    }\n  ],\n  \"metadata\": {\n    \"origin\": \"TXL\",\n    \"destination\": \"LHR\",\n    \"fare\": 180.0,\n    \"coupons\": []\n  }\n}",
+      "type": "string"
     }
   ]
 }
