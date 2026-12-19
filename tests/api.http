@@ -1,0 +1,14 @@
+### Scaffold endpoints only; business API examples come with implementation.
+@baseUrl = http://localhost:8081
+
+### Aggregate health
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Readiness includes PostgreSQL connectivity
+GET {{baseUrl}}/health/readiness
+Accept: application/json
+
+### Process liveness
+GET {{baseUrl}}/health/liveness
+Accept: application/json
