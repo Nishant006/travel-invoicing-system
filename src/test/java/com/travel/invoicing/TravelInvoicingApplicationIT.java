@@ -31,8 +31,9 @@ class TravelInvoicingApplicationIT {
     }
 
     @Test
-    void healthEndpointReportsUp() throws Exception {
+    void healthAndLivenessEndpointsReportUp() throws Exception {
         assertStatusUp("/health");
+        assertStatusUp("/health/liveness");
     }
 
     private void assertStatusUp(String path) throws Exception {
