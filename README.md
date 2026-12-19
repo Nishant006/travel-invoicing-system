@@ -24,8 +24,6 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 ├── .mvn/wrapper/
 ├── db/
 │   └── migrations/                 # Future versioned SQL; currently empty
-├── features/TASK-B/
-│   └── assignment-brief.md         # Original assignment, unchanged
 ├── fixtures/task-b/
 │   ├── seed-payloads.json          # Original fixtures, unchanged
 │   └── expected-invoice.json
@@ -133,7 +131,7 @@ POST, GET by id, bounded GET list, PATCH, and DELETE for each resource. Do not
 inherit the airline project's `/api/v1` prefix by accident.
 The five trip seeds total **685.70 EUR**; their totals already include taxes/fees.
 
-The original [brief](features/TASK-B/assignment-brief.md) and fixtures are the
+The original brief (kept locally, not published) and the fixtures are the
 source of truth. [Architecture notes](ARCHITECTURE.md) record current seams,
 required invariants, and ambiguities; they are not a completed implementation
 plan. API example curls, an executable walkthrough, final architecture decisions,
