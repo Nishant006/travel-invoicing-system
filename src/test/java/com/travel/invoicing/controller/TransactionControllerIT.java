@@ -12,21 +12,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TransactionControllerIT extends AbstractApiIT {
 
     private static final MediaType PROBLEM_JSON = MediaType.APPLICATION_PROBLEM_JSON;
-
-    private static List<String> errors(JsonNode problem) {
-        return problem.get("errors")
-                .valueStream()
-                .map(error -> error.get("field").asString() + ": "
-                        + error.get("detail").asString())
-                .toList();
-    }
 
     @Test
     void createsEverySeedTypeAndGetReturnsItsStructuredMetadata() throws Exception {

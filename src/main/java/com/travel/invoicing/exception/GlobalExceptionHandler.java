@@ -6,11 +6,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.exc.InvalidFormatException;
@@ -20,8 +22,10 @@ import tools.jackson.databind.json.JsonMapper;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -48,6 +52,19 @@ public class GlobalExceptionHandler {
     private static ValidationErrorDetail toErrorDetail(ObjectError error) {
         String field = error instanceof FieldError fieldError ? fieldError.getField() : null;
         return new ValidationErrorDetail(field, error.getDefaultMessage());
+    }
+
+    private static Stream<ValidationErrorDetail> toErrorDetails(ParameterValidationResult result) {
+        String field = result.getMethodParameter().getParameterName();
+        return result.getResolvableErrors().stream()
+                .map(error -> new ValidationErrorDetail(field, error.getDefaultMessage()));
+    }
+
+    private static ProblemDetail invalidContent(Stream<ValidationErrorDetail> errors) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, INVALID_CONTENT);
+        List<ValidationErrorDetail> sorted = errors.sorted(ERROR_ORDER).toList();
+        problem.setProperty("errors", sorted);
+        return problem;
     }
 
     private static String fieldPath(DatabindException ex) {
@@ -85,21 +102,26 @@ public class GlobalExceptionHandler {
         return null;
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    ProblemDetail handleInvalidContent(MethodArgumentNotValidException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, INVALID_CONTENT);
-        problem.setProperty(
-                "errors",
-                ex.getBindingResult().getAllErrors().stream()
-                        .map(GlobalExceptionHandler::toErrorDetail)
-                        .sorted(ERROR_ORDER)
-                        .toList());
-        return problem;
+    @ExceptionHandler(BindException.class)
+    ProblemDetail handleInvalidContent(BindException ex) {
+        return invalidContent(ex.getBindingResult().getAllErrors().stream().map(GlobalExceptionHandler::toErrorDetail));
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    ProblemDetail handleInvalidParameters(HandlerMethodValidationException ex) {
+        return invalidContent(
+                ex.getParameterValidationResults().stream().flatMap(GlobalExceptionHandler::toErrorDetails));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ProblemDetail handleUnreadableBody(HttpMessageNotReadableException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, describe(ex));
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, describe(findCause(ex, DatabindException.class)));
+    }
+
+    @ExceptionHandler(InvalidMetadataException.class)
+    ProblemDetail handleInvalidMetadata(InvalidMetadataException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, describe(ex.getCause()));
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -114,6 +136,11 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(TransactionAlreadyInvoicedException.class)
+    ProblemDetail handleTransactionAlreadyInvoiced(TransactionAlreadyInvoicedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         String sqlState = sqlState(ex);
@@ -124,8 +151,7 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST, "Request contains a NUL character, which cannot be stored.");
     }
 
-    private String describe(HttpMessageNotReadableException ex) {
-        DatabindException databindException = findCause(ex, DatabindException.class);
+    private String describe(DatabindException databindException) {
         if (databindException instanceof InvalidTypeIdException) {
             return invalidEnumValue(TYPE_PROPERTY, TransactionType.class);
         }

@@ -1,6 +1,9 @@
 package com.travel.invoicing.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.travel.invoicing.model.FeeLine;
 import com.travel.invoicing.model.TaxLine;
 import com.travel.invoicing.validation.ValidMoneyAmount;
@@ -15,15 +18,57 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record UpdateTransactionRequest(
-        OffsetDateTime occurredAt,
-        @ValidMoneyAmount BigDecimal total,
-        List<@NotNull @Valid TaxLine> taxLines,
-        List<@NotNull @Valid FeeLine> feeLines,
-        JsonNode metadata,
-        @Null(message = "cannot be changed") JsonNode type,
-        @Null(message = "cannot be changed") JsonNode externalId,
-        @Null(message = "cannot be changed") JsonNode currency) {
+public final class UpdateTransactionRequest {
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    private OffsetDateTime occurredAt;
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    @ValidMoneyAmount
+    private BigDecimal total;
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    private List<@NotNull @Valid TaxLine> taxLines;
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    private List<@NotNull @Valid FeeLine> feeLines;
+
+    @JsonProperty
+    private JsonNode metadata;
+
+    @JsonProperty
+    @Null(message = "cannot be changed")
+    private JsonNode type;
+
+    @JsonProperty
+    @Null(message = "cannot be changed")
+    private JsonNode externalId;
+
+    @JsonProperty
+    @Null(message = "cannot be changed")
+    private JsonNode currency;
+
+    private UpdateTransactionRequest() {}
+
+    public OffsetDateTime occurredAt() {
+        return occurredAt;
+    }
+
+    public BigDecimal total() {
+        return total;
+    }
+
+    public List<TaxLine> taxLines() {
+        return taxLines;
+    }
+
+    public List<FeeLine> feeLines() {
+        return feeLines;
+    }
+
+    public JsonNode metadata() {
+        return metadata;
+    }
 
     @JsonIgnore
     @AssertTrue(message = "at least one of total, tax_lines, fee_lines, metadata, occurred_at")

@@ -12,6 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,6 +33,14 @@ public abstract class AbstractApiIT {
     protected static JsonNode json(RestTestClient.ResponseSpec response, JsonMapper mapper) {
         String body = response.returnResult(String.class).getResponseBody();
         return mapper.readTree(body);
+    }
+
+    protected static List<String> errors(JsonNode problem) {
+        return problem.get("errors")
+                .valueStream()
+                .map(error -> error.get("field").asString() + ": "
+                        + error.get("detail").asString())
+                .toList();
     }
 
     @BeforeEach
@@ -58,6 +67,25 @@ public abstract class AbstractApiIT {
                 .accept(MediaType.APPLICATION_JSON)
                 .body(body instanceof String text ? text : mapper.writeValueAsString(body))
                 .exchange();
+    }
+
+    protected RestTestClient.ResponseSpec patchJson(String path, Object body) {
+        return client.patch()
+                .uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(body instanceof String text ? text : mapper.writeValueAsString(body))
+                .exchange();
+    }
+
+    protected RestTestClient.ResponseSpec delete(String path) {
+        return client.delete().uri(path).accept(MediaType.APPLICATION_JSON).exchange();
+    }
+
+    protected String create(ObjectNode request) {
+        RestTestClient.ResponseSpec created = postJson("/transactions", request);
+        created.expectStatus().isCreated();
+        return body(created).get("id").asString();
     }
 
     protected RestTestClient.ResponseSpec get(String path) {

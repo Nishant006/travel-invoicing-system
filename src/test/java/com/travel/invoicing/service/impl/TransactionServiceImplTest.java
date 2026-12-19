@@ -40,7 +40,8 @@ class TransactionServiceImplTest {
         when(request.externalId()).thenReturn(EXTERNAL_ID);
         when(idGenerator.newTransactionId()).thenReturn("txn_1", "txn_2");
         when(mapper.toNewEntity(any(), any())).thenReturn(mock(TransactionEntity.class));
-        service = new TransactionServiceImpl(repository, mapper, idGenerator, resolver, transactionManager);
+        service = new TransactionServiceImpl(
+                repository, mock(), mapper, idGenerator, resolver, mock(), transactionManager);
     }
 
     @Test
