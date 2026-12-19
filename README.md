@@ -32,7 +32,7 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   └── expected-invoice.json
 ├── hld/architecture.md            # Component diagram
 ├── lld/design.md                  # Table/model diagram and lock order
-├── postman/                       # Reserved API collection
+├── postman/                       # Postman collection + environment (Newman-runnable)
 ├── src/main/java/com/travel/invoicing/
 │   ├── TravelInvoicingApplication.java
 │   ├── config/
@@ -117,7 +117,8 @@ require a running Docker daemon. GitHub Actions runs the same command.
 Tests never use an in-memory database. [tests/README.md](tests/README.md) maps
 the tests to the required coverage. The executable jar is
 `target/travel-invoicing-0.0.1-SNAPSHOT.jar`; coverage is reported under
-`target/site/jacoco/`.
+`target/site/jacoco/`. An optional Postman collection for the running API is in
+[postman/README.md](postman/README.md).
 
 ## API examples
 

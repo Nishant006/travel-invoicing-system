@@ -46,4 +46,5 @@ subset. Surefire runs `*Test`, Failsafe runs `*IT`. The GitHub workflow runs ver
 
 Executable tests live in `src/test/java/com/travel/invoicing/`. The manual curl
 walkthrough (every operation, duplicate create with a row count, billed 409s) is the
-"API examples" section of the root `README.md`.
+"API examples" section of the root `README.md`; `postman/` holds the same flow as a
+Postman collection with assertions (see `postman/README.md`).
