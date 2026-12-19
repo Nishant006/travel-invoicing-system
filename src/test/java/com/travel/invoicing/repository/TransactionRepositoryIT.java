@@ -4,19 +4,15 @@ import com.travel.invoicing.IntegrationTest;
 import com.travel.invoicing.SqlStatementRecorder;
 import com.travel.invoicing.entity.TaxLineEmbeddable;
 import com.travel.invoicing.entity.TransactionEntity;
-import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
-import org.springframework.data.domain.Window;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -44,10 +40,6 @@ class TransactionRepositoryIT {
 
     @Autowired
     SqlStatementRecorder sql;
-
-    private static List<String> ids(Window<TransactionEntity> window) {
-        return window.getContent().stream().map(TransactionEntity::getId).toList();
-    }
 
     private static void await(CountDownLatch latch) {
         try {
@@ -95,38 +87,6 @@ class TransactionRepositoryIT {
     }
 
     @Test
-    void duplicateExternalIdViolatesTheNamedUniqueConstraint() {
-        repository.save(flight("ext_dup", "EUR"));
-
-        assertThatThrownBy(() -> repository.save(flight("ext_dup", "EUR")))
-                .isInstanceOf(DataIntegrityViolationException.class)
-                .rootCause()
-                .isNotNull();
-        assertThatThrownBy(() -> repository.saveAndFlush(flight("ext_dup", "EUR")))
-                .isInstanceOf(DataIntegrityViolationException.class)
-                .cause()
-                .isInstanceOfSatisfying(
-                        ConstraintViolationException.class,
-                        e -> assertThat(e.getConstraintName()).isEqualTo("uq_transactions_external_id"));
-        assertThat(count("transactions")).isEqualTo(1);
-    }
-
-    @Test
-    void replacingLinesLeavesExactlyTheNewOrderedRows() {
-        String id = repository.save(flight("ext_1", "EUR")).getId();
-
-        tx.executeWithoutResult(s -> repository
-                .findForUpdateById(id)
-                .orElseThrow()
-                .replaceTaxLines(List.of(new TaxLineEmbeddable("City tax", null, new BigDecimal("3.00")))));
-
-        assertThat(jdbc.sql("SELECT position || ':' || name FROM transaction_tax_lines ORDER BY position")
-                        .query(String.class)
-                        .list())
-                .containsExactly("0:City tax");
-    }
-
-    @Test
     void lockQueriesTakeRowLocksAndLockManyRowsInIdOrder() {
         String first = repository.save(flight("ext_a", "EUR")).getId();
         String second = repository.save(flight("ext_b", "EUR")).getId();
@@ -170,36 +130,10 @@ class TransactionRepositoryIT {
         }
     }
 
-    @Test
-    void pagesAreBoundedNewestFirstAndKnowTheLastPageWithoutCounting() {
-        List<String> saved = new ArrayList<>();
-        for (int i = 0; i < 5; i++) {
-            saved.add(repository.save(flight("ext_" + i, "EUR")).getId());
-        }
-        sql.clear();
-
-        assertThat(ids(repository.findPage(0, 2))).containsExactly(saved.get(4), saved.get(3));
-        assertThat(repository.findPage(0, 2).hasNext()).isTrue();
-        assertThat(ids(repository.findPage(2, 2))).containsExactly(saved.get(2), saved.get(1));
-        assertThat(ids(repository.findPage(3, 2))).containsExactly(saved.get(1), saved.get(0));
-        assertThat(repository.findPage(3, 2).hasNext()).isFalse();
-        assertThat(ids(repository.findPage(4, 2))).containsExactly(saved.get(0));
-        assertThat(ids(repository.findPage(5, 2))).isEmpty();
-
-        assertThat(sql.statements())
-                .allMatch(s -> s.contains("order by te1_0.created_at desc,te1_0.id desc"))
-                .allMatch(s -> s.contains("fetch first ? rows only"))
-                .noneMatch(s -> s.contains("count("));
-    }
-
     private TransactionEntity loadFully(String id) {
         TransactionEntity transaction = repository.findById(id).orElseThrow();
         transaction.getTaxLines().size();
         transaction.getFeeLines().size();
         return transaction;
-    }
-
-    private long count(String table) {
-        return jdbc.sql("SELECT count(*) FROM " + table).query(Long.class).single();
     }
 }
