@@ -112,7 +112,7 @@
                       "  pm.expect(body.total).to.eql(220);",
                       "});",
                       "pm.test(\"coupons with flight number\", () => pm.expect(body.metadata.coupons[0].flight_number).to.eql(\"BA982\"));",
-                      "pm.collectionVariables.set(\"flightId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"flightId\", body.id);"
                     ]
                   }
                 }
@@ -165,7 +165,7 @@
                       "  pm.expect(body.total).to.eql(331.7);",
                       "});",
                       "pm.test(\"hotel name and address\", () => { pm.expect(body.metadata.name).to.eql(\"Hotel Mitte London\"); pm.expect(body.metadata.address.city).to.eql(\"London\"); });",
-                      "pm.collectionVariables.set(\"hotelId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"hotelId\", body.id);"
                     ]
                   }
                 }
@@ -218,7 +218,7 @@
                       "  pm.expect(body.total).to.eql(94);",
                       "});",
                       "pm.test(\"rail legs\", () => pm.expect(body.metadata.legs).to.have.lengthOf.at.least(2));",
-                      "pm.collectionVariables.set(\"railId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"railId\", body.id);"
                     ]
                   }
                 }
@@ -271,7 +271,7 @@
                       "  pm.expect(body.total).to.eql(25);",
                       "});",
                       "pm.test(\"fee kind\", () => pm.expect(body.metadata.fee_kind).to.eql(\"trip_fee\"));",
-                      "pm.collectionVariables.set(\"tripFeeId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"tripFeeId\", body.id);"
                     ]
                   }
                 }
@@ -324,7 +324,7 @@
                       "  pm.expect(body.total).to.eql(15);",
                       "});",
                       "pm.test(\"fee kind\", () => pm.expect(body.metadata.fee_kind).to.eql(\"agent_call_fee\"));",
-                      "pm.collectionVariables.set(\"agentCallFeeId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"agentCallFeeId\", body.id);"
                     ]
                   }
                 }
@@ -563,7 +563,7 @@
                       "  pm.expect(body.fee_rollup).to.deep.include({ name: \"YQ\", amount: 25 });",
                       "  pm.expect(body.fee_rollup).to.deep.include({ name: \"Booking fee\", amount: 4 });",
                       "});",
-                      "pm.collectionVariables.set(\"invoiceId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"invoiceId\", body.id);"
                     ]
                   }
                 }
@@ -610,7 +610,7 @@
                       "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
                       "const body = pm.response.json();",
                       "pm.test(\"one line\", () => { pm.expect(body.lines).to.have.lengthOf(1); pm.expect(body.totals.grand_total).to.eql(94); });",
-                      "pm.collectionVariables.set(\"singleInvoiceId\", body.id);"
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"singleInvoiceId\", body.id);"
                     ]
                   }
                 }
@@ -1515,7 +1515,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"eurFeeId\", pm.response.json().id);"
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"eurFeeId\", pm.response.json().id);"
                 ]
               }
             }
@@ -1560,7 +1560,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"usdFeeId\", pm.response.json().id);"
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"usdFeeId\", pm.response.json().id);"
                 ]
               }
             }

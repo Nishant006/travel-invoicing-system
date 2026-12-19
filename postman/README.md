@@ -30,6 +30,8 @@ Folders depend on each other through collection variables (`flightId`,
 `invoiceId`, …), so run them in order. A collection-level pre-request guard skips any
 request whose `{{id}}` variables (or `runId`, for seed bodies) are unset and fails
 with the request to run first, e.g. `flightId is not set: run 01 Transactions › Create › Create flight first`.
+Ids are captured only on `201 Created`, so re-sending a create request (which returns
+`409`) keeps the id captured earlier.
 
 The six seeds of `fixtures/task-b/seed-payloads.json` are stored verbatim as
 collection variables `seed_flight`, `seed_hotel`, `seed_rail`, `seed_trip_fee`,
