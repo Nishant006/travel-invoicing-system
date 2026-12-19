@@ -6,6 +6,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
@@ -37,7 +39,12 @@ class TransactionAtomicityIT extends AbstractApiIT {
     void failureAfterHeaderWriteLeavesNoRows() throws Exception {
         sqlRecorder.clear();
 
-        postJson("/transactions", seed("flight")).expectStatus().is5xxServerError();
+        JsonNode error = body(
+                postJson("/transactions", seed("flight")).expectStatus().isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR));
+
+        assertThat(error.has("message")).isFalse();
+        assertThat(error.has("trace")).isFalse();
+        assertThat(error.toString()).doesNotContain("injected tax line failure");
 
         List<String> inserts = sqlRecorder.statements().stream()
                 .filter(sql -> sql.startsWith("insert"))

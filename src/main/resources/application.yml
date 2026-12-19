@@ -32,10 +32,6 @@ spring:
         default_batch_fetch_size: 50
   lifecycle:
     timeout-per-shutdown-phase: 25s
-  web:
-    error:
-      include-message: never
-      include-stacktrace: never
 
 server:
   port: ${SERVER_PORT:${APP_PORT:8081}}
