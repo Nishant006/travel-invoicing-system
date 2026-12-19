@@ -17,6 +17,7 @@ import com.travel.invoicing.service.InvoiceCalculator;
 import com.travel.invoicing.service.InvoiceService;
 import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
@@ -81,7 +82,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public InvoiceResponse get(String id) {
         return invoiceRepository
                 .findById(id)
@@ -98,7 +99,8 @@ public class InvoiceServiceImpl implements InvoiceService {
         List<InvoiceLineEmbeddable> lines = snapshot(ids);
         String currency = sharedCurrency(lines);
         invoice.replaceSnapshot(currency, calculator.grandTotal(lines), lines);
-        return toResponse(invoiceRepository.saveAndFlush(invoice));
+        invoiceRepository.flush();
+        return toResponse(invoice);
     }
 
     @Override

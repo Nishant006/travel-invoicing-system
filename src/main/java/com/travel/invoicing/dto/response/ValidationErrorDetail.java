@@ -1,4 +1,4 @@
-package com.travel.invoicing.exception;
+package com.travel.invoicing.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

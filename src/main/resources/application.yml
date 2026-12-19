@@ -17,6 +17,9 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:travel}}
     username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:travel}}
     password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:travel}}
+    hikari:
+      data-source-properties:
+        reWriteBatchedInserts: true
   jpa:
     open-in-view: false
     hibernate:
@@ -27,6 +30,10 @@ spring:
           time_zone: UTC
           batch_size: 50
         default_batch_fetch_size: 50
+
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: ERROR
 
 server:
   port: ${SERVER_PORT:${APP_PORT:8081}}

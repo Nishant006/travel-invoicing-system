@@ -13,8 +13,8 @@ Create inserts with `saveAndFlush`; it does not check first and then insert. Whe
 POSTs overlap, PostgreSQL blocks the second insert on the unique index until the
 first commits, then raises a unique violation. The service catches only that
 constraint, reads the committed row's id and returns **409 Conflict** with
-`existing_id` (decision: 409, not 200). If the conflicting insert rolled back,
-the create is retried once. No Redis, Kafka or lock service is used.
+`existing_id` (decision: 409, not 200). If the winning row is deleted before
+that lookup, the create is retried once. No Redis, Kafka or lock service is used.
 Repeating a body therefore stores exactly one row.
 
 ## Tables and models: taxes vs fees and type-specific data
@@ -78,6 +78,9 @@ Repeating a body therefore stores exactly one row.
   `SELECT … FOR NO KEY UPDATE` row locks in a fixed order: the invoice, then
   its transactions in ascending id order. This order prevents deadlocks, and
   last write wins without tearing. Tests: `concurrency/*IT`.
+- `GET /transactions/{id}` and `GET /invoices/{id}` read the header and its lines
+  in one read-only `REPEATABLE READ` transaction, so a concurrent PATCH or DELETE
+  can never produce a response that mixes two versions.
 - An invoice request takes at most 1000 `transaction_ids` (more → 400), which
   bounds the rows one request locks and stays far below PostgreSQL's
   bind-parameter limit.
@@ -91,6 +94,7 @@ Repeating a body therefore stores exactly one row.
   return 400. Each list is one query: `ORDER BY created_at DESC, id DESC OFFSET ?
   ROWS FETCH FIRST limit+1 ROWS ONLY`, with no `COUNT(*)`. The extra row sets
   `has_more`. Items are summaries, so no child rows are loaded. Hibernate JDBC
-  batching (50) reduces round trips for line inserts.
+  batching (50) with the driver's `reWriteBatchedInserts` sends line inserts as
+  multi-row `INSERT`s.
 - Trade-off: deep offsets still scan the skipped index entries. A keyset cursor
   on `(created_at, id)` would remove that cost but is not required by the brief.

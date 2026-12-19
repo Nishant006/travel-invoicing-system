@@ -5,6 +5,7 @@ import com.travel.invoicing.dto.request.CreateTransactionRequest;
 import com.travel.invoicing.dto.request.metadata.FlightMetadata;
 import com.travel.invoicing.dto.request.metadata.HotelMetadata;
 import com.travel.invoicing.dto.request.metadata.NavanFeeMetadata;
+import com.travel.invoicing.dto.request.metadata.RailMetadata;
 import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
 import com.travel.invoicing.model.FeeKind;
 import com.travel.invoicing.model.TransactionType;
@@ -76,7 +77,7 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"\"loyalty_fee\"", "0", "1"})
+    @ValueSource(strings = {"\"loyalty_fee\"", "\" trip_fee \"", "0", "1"})
     void unknownFeeKindIsRejectedIncludingOrdinals(String feeKind) throws IOException {
         ObjectNode json = seed("trip_fee");
         json.withObject("metadata").set("fee_kind", mapper.readTree(feeKind));
@@ -106,6 +107,7 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
                 "/occurred_at=1.5",
                 "/occurred_at=\"+10000-01-01T00:00:00Z\"",
                 "/occurred_at=\"0000-12-31T23:00:00Z\"",
+                "/occurred_at=\"2026-03-11T06:40:00.1234567Z\"",
                 "/type=0",
                 "/external_id=true"
             })
@@ -116,7 +118,7 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"0001-01-01T00:00:00Z", "9999-12-31T23:59:59+14:00"})
+    @ValueSource(strings = {"0001-01-01T00:00:00Z", "9999-12-31T23:59:59.999999+14:00"})
     void occurredAtAcceptsFourDigitYearsAtTheBoundaries(String occurredAt) throws IOException {
         CreateTransactionRequest request =
                 bind(seed("flight").put("occurred_at", occurredAt), CreateTransactionRequest.class);
@@ -230,7 +232,7 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
         CreateTransactionRequest request = bind(json, CreateTransactionRequest.class);
         JsonNode written = mapper.readTree(mapper.writeValueAsString(request.metadata()));
 
-        assertThat(request.metadata().additionalProperties()).containsEntry("booking_ref", "PNR-1");
+        assertThat(((RailMetadata) request.metadata()).additionalProperties()).containsEntry("booking_ref", "PNR-1");
         assertThat(written).isEqualTo(metadata);
     }
 

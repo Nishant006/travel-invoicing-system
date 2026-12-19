@@ -3,8 +3,6 @@ package com.travel.invoicing.dto.request.metadata;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.travel.invoicing.model.TransactionType;
 
-import java.util.Map;
-
 @JsonSubTypes({
     @JsonSubTypes.Type(value = FlightMetadata.class, name = "flight"),
     @JsonSubTypes.Type(value = HotelMetadata.class, name = "hotel"),
@@ -21,6 +19,4 @@ public sealed interface TransactionMetadata permits FlightMetadata, HotelMetadat
             case NAVAN_FEE -> NavanFeeMetadata.class;
         };
     }
-
-    Map<String, Object> additionalProperties();
 }

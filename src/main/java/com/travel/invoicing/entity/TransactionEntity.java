@@ -107,8 +107,7 @@ public class TransactionEntity extends AbstractTimestampedEntity {
     }
 
     public void replaceTaxLines(List<TaxLineEmbeddable> lines) {
-        taxLines.clear();
-        taxLines.addAll(lines);
+        taxLines = new ArrayList<>(lines);
     }
 
     public List<FeeLineEmbeddable> getFeeLines() {
@@ -116,7 +115,6 @@ public class TransactionEntity extends AbstractTimestampedEntity {
     }
 
     public void replaceFeeLines(List<FeeLineEmbeddable> lines) {
-        feeLines.clear();
-        feeLines.addAll(lines);
+        feeLines = new ArrayList<>(lines);
     }
 }

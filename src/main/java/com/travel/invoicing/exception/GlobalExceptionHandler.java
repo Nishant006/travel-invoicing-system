@@ -1,6 +1,7 @@
 package com.travel.invoicing.exception;
 
 import com.travel.invoicing.dto.request.metadata.TransactionMetadata;
+import com.travel.invoicing.dto.response.ValidationErrorDetail;
 import com.travel.invoicing.model.TransactionType;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.exc.InvalidTypeIdException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.sql.SQLException;
@@ -171,6 +173,10 @@ public class GlobalExceptionHandler {
         if (databindException instanceof InvalidFormatException invalidFormat
                 && invalidFormat.getTargetType().isEnum()) {
             return invalidEnumValue(field, invalidFormat.getTargetType());
+        }
+        if (databindException instanceof ValueInstantiationException invalidCreatorValue
+                && invalidCreatorValue.getType().isEnumType()) {
+            return invalidEnumValue(field, invalidCreatorValue.getType().getRawClass());
         }
         return "Invalid value for '%s'.".formatted(field);
     }

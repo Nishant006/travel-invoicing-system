@@ -18,6 +18,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
@@ -73,7 +74,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public TransactionResponse get(String id) {
         return repository
                 .findById(id)
@@ -88,7 +89,8 @@ public class TransactionServiceImpl implements TransactionService {
         TransactionMetadata metadata =
                 request.metadata() == null ? null : validated(mapper.toMetadata(entity.getType(), request.metadata()));
         mapper.applyUpdate(entity, request, metadata);
-        return mapper.toResponse(repository.saveAndFlush(entity));
+        repository.flush();
+        return mapper.toResponse(entity);
     }
 
     @Override
