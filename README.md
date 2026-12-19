@@ -16,7 +16,7 @@ does not copy airline booking, seat inventory, scaling infrastructure, or data.
 ## Stack
 
 Java 21, Spring Boot 4.1.1, Maven 3.10.0, Spring MVC/Validation, Spring Data JPA,
-PostgreSQL 16, Flyway, Actuator, JUnit, Testcontainers, Spotless, and JaCoCo.
+PostgreSQL 16, Flyway, Actuator, JUnit, Testcontainers, ArchUnit, Spotless, and JaCoCo.
 The brief explicitly permits PostgreSQL and prefers Java + Spring.
 
 ## Project structure
@@ -47,6 +47,7 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   └── validation/
 ├── src/main/resources/application.yml
 ├── src/test/java/com/travel/invoicing/
+│   ├── ArchitectureTest.java       # ArchUnit layering rules
 │   ├── TravelInvoicingApplicationIT.java
 │   └── {controller,dto,service,repository,concurrency,validation}/
 ├── tests/                         # Required coverage and HTTP walkthrough slot

@@ -37,6 +37,10 @@ and other out-of-range 400s, and a single bounded SQL query.
 DELETE, overlapping invoice PATCHes, and invoice PATCH against DELETE, and checks that
 no billed transaction changes and no torn or orphaned snapshot lines remain.
 
+`ArchitectureTest` (ArchUnit) enforces controller → service → repository layering:
+only controllers use services, only services use repositories, controllers never use
+entities, and entities, repositories and enums never depend on request/response DTOs.
+
 Run all tests with `./mvnw verify`; use `./mvnw test` for the Docker-independent
 subset. Surefire runs `*Test`, Failsafe runs `*IT`. The GitHub workflow runs verify.
 
