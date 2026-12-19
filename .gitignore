@@ -21,3 +21,6 @@ logs/
 *.db-wal
 .notes/
 graphify-out/
+
+# Local-only working docs (Task B spec/plan/logs); not published
+features/
