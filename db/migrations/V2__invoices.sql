@@ -5,8 +5,7 @@ CREATE TABLE invoices (
     id           VARCHAR(40)    NOT NULL,
     currency     VARCHAR(3)     NOT NULL,
     grand_total  NUMERIC(19, 2) NOT NULL,
-    created_at   TIMESTAMPTZ    NOT NULL,
-    updated_at   TIMESTAMPTZ    NOT NULL,
+    created_at   TIMESTAMPTZ    NOT NULL DEFAULT now(),
     CONSTRAINT pk_invoices PRIMARY KEY (id),
     CONSTRAINT ck_invoices_currency CHECK (currency ~ '^[A-Z]{3}$'),
     CONSTRAINT ck_invoices_grand_total CHECK (grand_total >= 0)

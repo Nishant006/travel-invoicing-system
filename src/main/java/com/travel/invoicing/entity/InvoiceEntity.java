@@ -21,7 +21,7 @@ import java.util.List;
  */
 @Entity
 @Table(name = "invoices")
-public class InvoiceEntity extends AbstractAuditedEntity {
+public class InvoiceEntity extends AbstractTimestampedEntity {
 
   @Column(name = "currency", nullable = false, length = 3)
   private String currency;

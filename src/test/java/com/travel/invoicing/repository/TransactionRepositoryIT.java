@@ -58,9 +58,7 @@ class TransactionRepositoryIT {
     assertThat(jsonMapper.readTree(stored.getMetadata()))
         .isEqualTo(jsonMapper.readTree(PersistenceTestData.FLIGHT_METADATA));
     assertThat(stored.getMetadata()).contains("220.00").contains("12345678901234567890.123");
-    assertThat(saved.getCreatedAt()).isNotNull().isEqualTo(saved.getUpdatedAt());
-    assertThat(stored.getCreatedAt()).isEqualTo(saved.getCreatedAt());
-    assertThat(stored.getUpdatedAt()).isEqualTo(saved.getUpdatedAt());
+    assertThat(saved.getCreatedAt()).isNotNull().isEqualTo(stored.getCreatedAt());
   }
 
   @Test

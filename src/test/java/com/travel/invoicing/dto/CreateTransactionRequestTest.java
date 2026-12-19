@@ -167,6 +167,18 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
     assertThat(violations(request)).containsExactly("metadata.checkOutAfterCheckIn");
   }
 
+  @Test
+  void hotelExtrasHaveNoRequiredFieldsAndRoundTrip() throws IOException {
+    var json = seed("hotel");
+    json.withObject("metadata").putArray("extras").addObject().put("description", "late checkout");
+
+    var request = bind(json, CreateTransactionRequest.class);
+
+    assertThat(violations(request)).isEmpty();
+    assertThat(mapper.writeValueAsString(((HotelMetadata) request.metadata()).extras()))
+        .isEqualTo("[{\"description\":\"late checkout\"}]");
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"2026-03-13T09:00:00", "2026-03-13T09:00:00+01:00", "2026-03-13T08:00Z"})
   void railLegTimesAcceptIsoDateTimesWithOrWithoutOffset(String departure) throws IOException {

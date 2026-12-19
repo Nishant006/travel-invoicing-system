@@ -23,7 +23,7 @@ import org.hibernate.type.SqlTypes;
  */
 @Entity
 @Table(name = "transactions")
-public class TransactionEntity extends AbstractAuditedEntity {
+public class TransactionEntity extends AbstractTimestampedEntity {
 
   @Column(name = "external_id", nullable = false, updatable = false)
   private String externalId;

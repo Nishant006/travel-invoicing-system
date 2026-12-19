@@ -15,7 +15,6 @@ public record InvoiceResponse(
     String id,
     String currency,
     Instant createdAt,
-    Instant updatedAt,
     List<InvoiceLineResponse> lines,
     List<TaxLine> taxRollup,
     List<FeeLine> feeRollup,

@@ -19,5 +19,4 @@ public record TransactionResponse(
     List<TaxLine> taxLines,
     List<FeeLine> feeLines,
     JsonNode metadata,
-    Instant createdAt,
-    Instant updatedAt) {}
+    Instant createdAt) {}
