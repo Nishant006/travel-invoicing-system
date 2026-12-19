@@ -1,6 +1,8 @@
 spring:
   application:
     name: travel-invoicing
+  jackson:
+    property-naming-strategy: SNAKE_CASE
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:travel}}
     username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:travel}}

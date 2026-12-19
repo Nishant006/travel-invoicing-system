@@ -1,0 +1,20 @@
+package com.travel.invoicing.model.metadata;
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.validation.constraints.NotBlank;
+import java.util.Map;
+
+/** Hotel address: street, city and country at least (brief L92). */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record HotelAddress(
+    @NotBlank String street,
+    @NotBlank String city,
+    @NotBlank String country,
+    @JsonAnySetter @JsonAnyGetter Map<String, Object> additionalProperties) {
+
+  public HotelAddress {
+    additionalProperties = AdditionalPropertiesUtils.orEmpty(additionalProperties);
+  }
+}
