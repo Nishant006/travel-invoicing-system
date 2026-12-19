@@ -2,6 +2,8 @@ package com.travel.invoicing.service.impl;
 
 import com.travel.invoicing.dto.request.InvoiceRequest;
 import com.travel.invoicing.dto.response.InvoiceResponse;
+import com.travel.invoicing.dto.response.InvoiceSummaryResponse;
+import com.travel.invoicing.dto.response.PageResponse;
 import com.travel.invoicing.entity.InvoiceEntity;
 import com.travel.invoicing.entity.InvoiceLineEmbeddable;
 import com.travel.invoicing.entity.TransactionEntity;
@@ -13,6 +15,7 @@ import com.travel.invoicing.repository.InvoiceRepository;
 import com.travel.invoicing.repository.TransactionRepository;
 import com.travel.invoicing.service.InvoiceCalculator;
 import com.travel.invoicing.service.InvoiceService;
+import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,7 +72,9 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional
     public InvoiceResponse create(InvoiceRequest request) {
-        List<InvoiceLineEmbeddable> lines = snapshot(request.ids());
+        List<String> ids = request.ids();
+        rejectRepeatedIds(ids);
+        List<InvoiceLineEmbeddable> lines = snapshot(ids);
         String currency = sharedCurrency(lines);
         InvoiceEntity invoice = new InvoiceEntity(currency, calculator.grandTotal(lines), lines);
         return toResponse(invoiceRepository.saveAndFlush(invoice));
@@ -84,6 +89,37 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .orElseThrow(() -> new ResourceNotFoundException(INVOICE, id));
     }
 
+    @Override
+    @Transactional
+    public InvoiceResponse update(String id, InvoiceRequest request) {
+        List<String> ids = request.ids();
+        rejectRepeatedIds(ids);
+        InvoiceEntity invoice = lock(id);
+        List<InvoiceLineEmbeddable> lines = snapshot(ids);
+        String currency = sharedCurrency(lines);
+        invoice.replaceSnapshot(currency, calculator.grandTotal(lines), lines);
+        return toResponse(invoiceRepository.saveAndFlush(invoice));
+    }
+
+    @Override
+    @Transactional
+    public void delete(String id) {
+        invoiceRepository.delete(lock(id));
+        invoiceRepository.flush();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<InvoiceSummaryResponse> list(int limit, int offset) {
+        Window<InvoiceEntity> page = invoiceRepository.findPage(offset, limit);
+        return new PageResponse<>(
+                page.getContent().stream().map(mapper::toSummary).toList(), limit, offset, page.hasNext());
+    }
+
+    private InvoiceEntity lock(String id) {
+        return invoiceRepository.findForUpdateById(id).orElseThrow(() -> new ResourceNotFoundException(INVOICE, id));
+    }
+
     private InvoiceResponse toResponse(InvoiceEntity invoice) {
         List<InvoiceLineEmbeddable> lines = invoice.getLines();
         return mapper.toResponse(
@@ -94,7 +130,6 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private List<InvoiceLineEmbeddable> snapshot(List<String> ids) {
-        rejectRepeatedIds(ids);
         Map<String, TransactionEntity> locked = transactionRepository.findForUpdateByIdInOrderByIdAsc(ids).stream()
                 .collect(Collectors.toMap(TransactionEntity::getId, Function.identity()));
         return ids.stream()

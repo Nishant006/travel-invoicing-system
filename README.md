@@ -3,11 +3,11 @@
 **Work in progress.** A separate Java/Spring project for Take-home B: structured
 flight, hotel, rail, and Navan fee transactions, plus frozen invoice snapshots.
 The source folder's name mentions inventory, but the assignment explicitly
-excludes inventory. Implemented so far: the schema and all transaction endpoints:
+excludes inventory. Implemented so far: the schema and every endpoint:
 `POST /transactions` with duplicate `external_id` handling, `GET /transactions/{id}`,
-`PATCH`/`DELETE /transactions/{id}` (409 when the transaction is on an invoice), and
-the paginated `GET /transactions`, plus `POST /invoices` and `GET /invoices/{id}`.
-Invoice update, delete, and list are not implemented yet.
+`PATCH`/`DELETE /transactions/{id}` (409 when the transaction is on an invoice),
+the paginated `GET /transactions`, and `POST /invoices`, `GET /invoices/{id}`,
+`PATCH`/`DELETE /invoices/{id}` and the paginated `GET /invoices`.
 
 This foundation follows the airline-ticketing-system's package layering,
 Maven wrapper, PostgreSQL, Flyway, Docker, and unit/integration test split. It

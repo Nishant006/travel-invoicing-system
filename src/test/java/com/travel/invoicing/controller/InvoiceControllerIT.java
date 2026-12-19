@@ -53,16 +53,6 @@ class InvoiceControllerIT extends AbstractApiIT {
         return postJson("/invoices", Map.of("transaction_ids", ids));
     }
 
-    private JsonNode assertProblem(RestTestClient.ResponseSpec response, HttpStatus status, String detail) {
-        response.expectStatus().isEqualTo(status).expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON);
-        JsonNode problem = body(response);
-        assertThat(problem.get("status").asInt()).isEqualTo(status.value());
-        if (detail != null) {
-            assertThat(problem.get("detail").asString()).isEqualTo(detail);
-        }
-        return problem;
-    }
-
     @Test
     void tripInvoiceMatchesTheExpectedInvoice() throws IOException {
         List<String> ids = createTrip();

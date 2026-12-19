@@ -1,38 +1,23 @@
 package com.travel.invoicing.controller;
 
 import com.travel.invoicing.AbstractApiIT;
-import com.travel.invoicing.entity.InvoiceEntity;
-import com.travel.invoicing.entity.InvoiceLineEmbeddable;
-import com.travel.invoicing.entity.TransactionEntity;
-import com.travel.invoicing.repository.InvoiceRepository;
-import com.travel.invoicing.repository.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
-import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TransactionMutationIT extends AbstractApiIT {
 
     private static final String MISSING_ID = "txn_00000000-0000-0000-0000-000000000000";
-
-    @Autowired
-    TransactionRepository transactions;
-
-    @Autowired
-    InvoiceRepository invoices;
-
-    @Autowired
-    TransactionTemplate tx;
 
     @Test
     void patchPersistsChangedFieldsAndReplacesListsWholesale() throws Exception {
@@ -179,8 +164,9 @@ class TransactionMutationIT extends AbstractApiIT {
     @Test
     void patchOfAnInvoicedTransactionReturns409AndPersistsNothing() throws Exception {
         String id = create(seed("flight"));
-        invoice(id);
+        String invoiceId = invoice(id);
         JsonNode before = body(get("/transactions/" + id));
+        JsonNode invoiceBefore = body(get("/invoices/" + invoiceId));
 
         RestTestClient.ResponseSpec response =
                 patchJson("/transactions/" + id, "{\"total\": 1, \"tax_lines\": [], \"fee_lines\": []}");
@@ -189,6 +175,9 @@ class TransactionMutationIT extends AbstractApiIT {
         assertThat(body(response).get("detail").asString())
                 .isEqualTo("Transaction " + id + " is on an invoice and cannot be modified.");
         assertThat(body(get("/transactions/" + id))).isEqualTo(before);
+        JsonNode invoiceAfter = body(get("/invoices/" + invoiceId));
+        assertThat(invoiceAfter).isEqualTo(invoiceBefore);
+        assertThat(invoiceAfter.get("totals").get("grand_total").decimalValue()).isEqualByComparingTo("220.00");
     }
 
     @Test
@@ -228,13 +217,9 @@ class TransactionMutationIT extends AbstractApiIT {
         return body(response);
     }
 
-    private void invoice(String transactionId) {
-        tx.executeWithoutResult(status -> {
-            TransactionEntity transaction = transactions.findById(transactionId).orElseThrow();
-            invoices.save(new InvoiceEntity(
-                    transaction.getCurrency(),
-                    transaction.getTotal(),
-                    List.of(InvoiceLineEmbeddable.snapshotOf(transaction))));
-        });
+    private String invoice(String transactionId) {
+        RestTestClient.ResponseSpec created = postJson("/invoices", Map.of("transaction_id", transactionId));
+        created.expectStatus().isCreated();
+        return body(created).get("id").asString();
     }
 }

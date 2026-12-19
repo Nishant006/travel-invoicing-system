@@ -14,7 +14,8 @@ the database constraint.
 `TransactionMutationIT` covers PATCH (partial updates, wholesale list and metadata
 replacement, metadata checked against the stored type, explicit `null` and identity
 fields rejected, rollback) and DELETE, including 404s and 409 for a transaction on an
-invoice (the invoice line is seeded directly until the invoice API exists).
+invoice created through `POST /invoices`; the 409 leaves the transaction and the
+invoice snapshot totals unchanged.
 `TransactionListIT` covers the transaction list: default 50, `has_more`, offsets,
 limit 100, out-of-range 400s, and a single bounded SQL query.
 `ConcurrentTransactionMutationIT` races overlapping PATCHes and PATCH against DELETE
@@ -26,23 +27,18 @@ against `expected-invoice.json` (all five seeds, separate rollups, 685.70 EUR),
 snapshot independence after a direct database update of the flight (still 220.00),
 EUR/USD create returning 409, missing and repeated ids, invalid body shapes,
 error precedence, and a GET that reads only the invoice tables.
+`InvoiceMutationIT` covers invoice PATCH (snapshot rebuilt from current transactions,
+single-id body, dropped transactions editable again, EUR/USD 409 and range 400 leaving
+the prior invoice unchanged, error precedence) and DELETE (invoice and snapshot lines
+removed, transactions still GET, a transaction on another invoice stays billed, 404).
+`InvoiceListIT` covers the invoice list: default 50, `has_more`, offsets, limit 1000
+and other out-of-range 400s, and a single bounded SQL query.
+`ConcurrentInvoiceMutationIT` races invoice create against transaction PATCH and
+DELETE, overlapping invoice PATCHes, and invoice PATCH against DELETE, and checks that
+no billed transaction changes and no torn or orphaned snapshot lines remain.
 
 Run all tests with `./mvnw verify`; use `./mvnw test` for the Docker-independent
 subset. Surefire runs `*Test`, Failsafe runs `*IT`. The GitHub workflow runs verify.
-
-## Required acceptance coverage, still to implement
-
-| Requirement | Required evidence |
-|---|---|
-| Mixed currency on replacement | EUR/USD PATCH returns 409 and leaves the prior invoice unchanged |
-| Billed PATCH | 409 over HTTP after `POST /invoices`; transaction and invoice unchanged |
-| Billed DELETE | 409 over HTTP after `POST /invoices`; transaction still exists |
-| Invoice DELETE | Invoice/snapshots removed; underlying transactions still GET |
-| Bounded invoice list | Defaults to 50, rejects limit 1000, and paginates in SQL |
-
-Also cover invoice PATCH snapshot rebuilding,
-overlapping invoice PATCH/DELETE, and cross-resource races between invoicing and
-transaction mutation.
 
 Executable tests live in `src/test/java/com/travel/invoicing/`. This directory is reserved for
 the later curl/IntelliJ HTTP walkthrough, including duplicate create and billed

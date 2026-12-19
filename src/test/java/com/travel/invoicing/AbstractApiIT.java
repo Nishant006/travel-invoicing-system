@@ -3,6 +3,7 @@ package com.travel.invoicing;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -94,6 +95,16 @@ public abstract class AbstractApiIT {
 
     protected JsonNode body(RestTestClient.ResponseSpec response) {
         return json(response, mapper);
+    }
+
+    protected JsonNode assertProblem(RestTestClient.ResponseSpec response, HttpStatus status, String detail) {
+        response.expectStatus().isEqualTo(status).expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON);
+        JsonNode problem = body(response);
+        assertThat(problem.get("status").asInt()).isEqualTo(status.value());
+        if (detail != null) {
+            assertThat(problem.get("detail").asString()).isEqualTo(detail);
+        }
+        return problem;
     }
 
     protected long count(String table) {
