@@ -27,7 +27,7 @@ CREATE TABLE invoice_lines (
         REFERENCES invoices (id) ON DELETE CASCADE,
     CONSTRAINT fk_invoice_lines_transaction FOREIGN KEY (transaction_id)
         REFERENCES transactions (id) ON DELETE RESTRICT,
-    CONSTRAINT uq_invoice_lines_invoice_transaction UNIQUE (invoice_id, transaction_id),
+    CONSTRAINT uq_invoice_lines_transaction_invoice UNIQUE (transaction_id, invoice_id),
     CONSTRAINT ck_invoice_lines_position CHECK (position >= 0),
     CONSTRAINT ck_invoice_lines_type CHECK (type IN ('flight', 'hotel', 'rail', 'navan_fee')),
     CONSTRAINT ck_invoice_lines_currency CHECK (currency ~ '^[A-Z]{3}$'),
@@ -36,5 +36,3 @@ CREATE TABLE invoice_lines (
     CONSTRAINT ck_invoice_lines_tax_lines CHECK (jsonb_typeof(tax_lines) = 'array'),
     CONSTRAINT ck_invoice_lines_fee_lines CHECK (jsonb_typeof(fee_lines) = 'array')
 );
-
-CREATE INDEX ix_invoice_lines_transaction_id ON invoice_lines (transaction_id);

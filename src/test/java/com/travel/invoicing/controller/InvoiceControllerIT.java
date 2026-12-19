@@ -133,6 +133,26 @@ class InvoiceControllerIT extends AbstractApiIT {
     }
 
     @Test
+    void createLocksTheTransactionsAndBatchesTheirLinesWithoutPerIdQueries() throws IOException {
+        List<String> ids = createTrip();
+        sql.clear();
+
+        createInvoice(ids).expectStatus().isCreated();
+
+        assertThat(sql.statements())
+                .satisfiesExactly(
+                        lock -> assertThat(lock).contains("from transactions").contains("for no key update"),
+                        taxLines -> assertThat(taxLines)
+                                .contains("from transaction_tax_lines")
+                                .contains("= any (?)"),
+                        feeLines -> assertThat(feeLines)
+                                .contains("from transaction_fee_lines")
+                                .contains("= any (?)"),
+                        invoice -> assertThat(invoice).startsWith("insert into invoices"),
+                        lines -> assertThat(lines).startsWith("insert into invoice_lines"));
+    }
+
+    @Test
     void singleTransactionInvoiceReturns201WithLocation() throws IOException {
         String id = create(seed("hotel"));
 

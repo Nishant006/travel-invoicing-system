@@ -1,6 +1,6 @@
 package com.travel.invoicing.service.impl;
 
-import com.travel.invoicing.dto.request.CreateInvoiceRequest;
+import com.travel.invoicing.dto.request.InvoiceRequest;
 import com.travel.invoicing.dto.response.InvoiceResponse;
 import com.travel.invoicing.entity.InvoiceEntity;
 import com.travel.invoicing.entity.InvoiceLineEmbeddable;
@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.SequencedSet;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -56,22 +57,22 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private static String sharedCurrency(List<InvoiceLineEmbeddable> lines) {
-        Set<String> currencies = lines.stream()
+        SequencedSet<String> currencies = lines.stream()
                 .map(InvoiceLineEmbeddable::currency)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         if (currencies.size() > 1) {
             throw new CurrencyMismatchException(currencies);
         }
-        return currencies.iterator().next();
+        return currencies.getFirst();
     }
 
     @Override
     @Transactional
-    public InvoiceResponse create(CreateInvoiceRequest request) {
+    public InvoiceResponse create(InvoiceRequest request) {
         List<InvoiceLineEmbeddable> lines = snapshot(request.ids());
         String currency = sharedCurrency(lines);
         InvoiceEntity invoice = new InvoiceEntity(currency, calculator.grandTotal(lines), lines);
-        return mapper.toResponse(invoiceRepository.saveAndFlush(invoice));
+        return toResponse(invoiceRepository.saveAndFlush(invoice));
     }
 
     @Override
@@ -79,8 +80,17 @@ public class InvoiceServiceImpl implements InvoiceService {
     public InvoiceResponse get(String id) {
         return invoiceRepository
                 .findById(id)
-                .map(mapper::toResponse)
+                .map(this::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException(INVOICE, id));
+    }
+
+    private InvoiceResponse toResponse(InvoiceEntity invoice) {
+        List<InvoiceLineEmbeddable> lines = invoice.getLines();
+        return mapper.toResponse(
+                invoice,
+                calculator.taxRollup(lines),
+                calculator.feeRollup(lines),
+                calculator.totals(lines, invoice.getGrandTotal()));
     }
 
     private List<InvoiceLineEmbeddable> snapshot(List<String> ids) {

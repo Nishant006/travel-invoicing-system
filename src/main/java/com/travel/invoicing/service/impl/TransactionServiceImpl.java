@@ -18,9 +18,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Window;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.MapBindingResult;
@@ -42,26 +40,23 @@ public class TransactionServiceImpl implements TransactionService {
     private final InvoiceRepository invoiceRepository;
     private final TransactionMapper mapper;
     private final Validator validator;
-    private final TransactionTemplate writeTransaction;
 
     public TransactionServiceImpl(
             TransactionRepository repository,
             InvoiceRepository invoiceRepository,
             TransactionMapper mapper,
-            Validator validator,
-            PlatformTransactionManager transactionManager) {
+            Validator validator) {
         this.repository = repository;
         this.invoiceRepository = invoiceRepository;
         this.mapper = mapper;
         this.validator = validator;
-        this.writeTransaction = new TransactionTemplate(transactionManager);
     }
 
     @Override
     public TransactionResponse create(CreateTransactionRequest request) {
         for (int attempt = 1; ; attempt++) {
             try {
-                return writeTransaction.execute(status -> insert(request));
+                return mapper.toResponse(repository.saveAndFlush(mapper.toNewEntity(request)));
             } catch (DataIntegrityViolationException ex) {
                 if (!isExternalIdConflict(ex)) {
                     throw ex;
@@ -138,10 +133,5 @@ public class TransactionServiceImpl implements TransactionService {
             throw new BindException(errors);
         }
         return metadata;
-    }
-
-    private TransactionResponse insert(CreateTransactionRequest request) {
-        TransactionEntity entity = mapper.toNewEntity(request);
-        return mapper.toResponse(repository.saveAndFlush(entity));
     }
 }

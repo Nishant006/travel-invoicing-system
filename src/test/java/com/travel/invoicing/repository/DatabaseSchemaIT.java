@@ -36,16 +36,16 @@ class DatabaseSchemaIT {
                         "fk_transaction_fee_lines_transaction", "c",
                         "fk_invoice_lines_invoice", "c",
                         "fk_invoice_lines_transaction", "r"));
-        assertThat(constraintDefinition("invoice_lines", "uq_invoice_lines_invoice_transaction"))
-                .isEqualTo("UNIQUE (invoice_id, transaction_id)");
+        assertThat(constraintDefinition("invoice_lines", "uq_invoice_lines_transaction_invoice"))
+                .isEqualTo("UNIQUE (transaction_id, invoice_id)");
     }
 
     @Test
     void lookupMembershipAndListQueriesAreIndexed() {
         assertThat(indexDefinitions())
                 .contains(
-                        "CREATE INDEX ix_invoice_lines_transaction_id ON public.invoice_lines USING btree"
-                                + " (transaction_id)",
+                        "CREATE UNIQUE INDEX uq_invoice_lines_transaction_invoice ON public.invoice_lines USING btree"
+                                + " (transaction_id, invoice_id)",
                         "CREATE INDEX ix_transactions_created_at_id ON public.transactions USING btree"
                                 + " (created_at DESC, id DESC)",
                         "CREATE INDEX ix_invoices_created_at_id ON public.invoices USING btree"

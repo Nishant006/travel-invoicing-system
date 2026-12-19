@@ -132,7 +132,7 @@ class InvoiceRepositoryIT {
                             .query(String.class)
                             .list());
         });
-        assertThat(plan).contains("ix_invoice_lines_transaction_id");
+        assertThat(plan).contains("uq_invoice_lines_transaction_invoice");
     }
 
     @Test

@@ -10,8 +10,6 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.SimpleTransactionStatus;
 
 import java.util.Optional;
 
@@ -26,7 +24,6 @@ class TransactionServiceImplTest {
 
     private final TransactionRepository repository = mock();
     private final TransactionMapper mapper = mock();
-    private final PlatformTransactionManager transactionManager = mock();
     private final CreateTransactionRequest request = mock();
     private final DataIntegrityViolationException conflict = violationOf(TransactionServiceImpl.EXTERNAL_ID_CONSTRAINT);
 
@@ -34,10 +31,9 @@ class TransactionServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        when(transactionManager.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
         when(request.externalId()).thenReturn(EXTERNAL_ID);
         when(mapper.toNewEntity(any())).thenReturn(mock(TransactionEntity.class));
-        service = new TransactionServiceImpl(repository, mock(), mapper, mock(), transactionManager);
+        service = new TransactionServiceImpl(repository, mock(), mapper, mock());
     }
 
     @Test

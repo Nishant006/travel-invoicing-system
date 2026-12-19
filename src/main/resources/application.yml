@@ -28,28 +28,19 @@ spring:
         jdbc:
           time_zone: UTC
           batch_size: 50
-        order_inserts: true
         default_batch_fetch_size: 50
   lifecycle:
     timeout-per-shutdown-phase: 25s
 
 server:
   port: ${SERVER_PORT:${APP_PORT:8081}}
-  shutdown: graceful
 
 management:
   endpoints:
     web:
       base-path: /
-      exposure:
-        include: health
   endpoint:
     health:
-      show-details: never
-      probes:
-        enabled: true
       group:
         readiness:
           include: readinessState,db
-        liveness:
-          include: livenessState

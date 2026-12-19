@@ -1,6 +1,6 @@
 package com.travel.invoicing.controller;
 
-import com.travel.invoicing.dto.request.CreateInvoiceRequest;
+import com.travel.invoicing.dto.request.InvoiceRequest;
 import com.travel.invoicing.dto.response.InvoiceResponse;
 import com.travel.invoicing.service.InvoiceService;
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ public class InvoiceController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<InvoiceResponse> create(@Valid @RequestBody CreateInvoiceRequest request) {
+    public ResponseEntity<InvoiceResponse> create(@Valid @RequestBody InvoiceRequest request) {
         InvoiceResponse created = invoiceService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .path("/{id}")

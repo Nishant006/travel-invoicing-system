@@ -47,9 +47,8 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   └── validation/
 ├── src/main/resources/application.yml
 ├── src/test/java/com/travel/invoicing/
-│   ├── FixtureIntegrityTest.java
 │   ├── TravelInvoicingApplicationIT.java
-│   └── {controller,dto,model,service,repository,concurrency,validation}/
+│   └── {controller,dto,service,repository,concurrency,validation}/
 ├── tests/                         # Required coverage and HTTP walkthrough slot
 ├── ARCHITECTURE.md
 ├── Dockerfile

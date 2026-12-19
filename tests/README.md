@@ -2,10 +2,6 @@
 
 ## Present evidence
 
-`FixtureIntegrityTest` checks packaged fixtures, all five trip amounts, the
-685.70 EUR gross total, required metadata families, and duplicate identity.
-It validates source material, **not API implementation**.
-
 `TravelInvoicingApplicationIT` checks real PostgreSQL connectivity, `/health`,
 and database-aware HTTP readiness via Testcontainers; it fails if Docker is absent.
 
