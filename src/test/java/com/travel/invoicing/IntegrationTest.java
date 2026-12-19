@@ -18,5 +18,5 @@ import org.springframework.context.annotation.Import;
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = "server.address=127.0.0.1")
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, SqlStatementRecorder.class})
 public @interface IntegrationTest {}

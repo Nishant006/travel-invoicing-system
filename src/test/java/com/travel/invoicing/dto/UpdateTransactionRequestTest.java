@@ -54,6 +54,17 @@ class UpdateTransactionRequestTest extends AbstractJsonBindingTest {
         .contains("metadataAnObjectWhenPresent");
   }
 
+  @Test
+  void metadataDecimalsKeepScaleAndPrecision() {
+    var request =
+        bind(
+            "{\"metadata\": {\"fare\": 220.00, \"precise\": 12345678901234567890.123}}",
+            UpdateTransactionRequest.class);
+
+    assertThat(mapper.writeValueAsString(request.metadata()))
+        .isEqualTo("{\"fare\":220.00,\"precise\":12345678901234567890.123}");
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"{\"occurred_at\": 0}", "{\"occurred_at\": \"+10000-01-01T00:00:00Z\"}"})
   void occurredAtFollowsTheSameStrictRulesAsCreate(String body) {

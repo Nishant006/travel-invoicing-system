@@ -38,7 +38,7 @@ The brief explicitly permits PostgreSQL and prefers Java + Spring.
 │   ├── entity/
 │   ├── exception/
 │   ├── model/metadata/
-│   ├── repository/{impl,jpa}/
+│   ├── repository/
 │   ├── service/impl/
 │   └── validation/
 ├── src/main/resources/application.yml

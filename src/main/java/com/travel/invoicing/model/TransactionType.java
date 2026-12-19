@@ -6,6 +6,7 @@ import com.travel.invoicing.model.metadata.HotelMetadata;
 import com.travel.invoicing.model.metadata.NavanFeeMetadata;
 import com.travel.invoicing.model.metadata.RailMetadata;
 import com.travel.invoicing.model.metadata.TransactionMetadata;
+import java.util.Arrays;
 
 /** Supported transaction types (brief L78); any other value is rejected with 400 (L96). */
 public enum TransactionType {
@@ -25,6 +26,14 @@ public enum TransactionType {
   @JsonValue
   public String value() {
     return value;
+  }
+
+  /** The constant whose wire/database value is {@code value}. */
+  public static TransactionType fromValue(String value) {
+    return Arrays.stream(values())
+        .filter(type -> type.value.equals(value))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("Unknown transaction type: " + value));
   }
 
   /** The only metadata shape a transaction of this type may carry (L96). */

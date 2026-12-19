@@ -224,6 +224,22 @@ class CreateTransactionRequestTest extends AbstractJsonBindingTest {
     assertThat(written).isEqualTo(metadata);
   }
 
+  @Test
+  void extraMetadataDecimalsKeepScaleAndPrecision() {
+    var json =
+        """
+        {"type":"navan_fee","external_id":"x","currency":"EUR","occurred_at":"2026-03-10T08:00:00Z",
+         "total":1.00,"tax_lines":[],"fee_lines":[],
+         "metadata":{"fee_kind":"trip_fee","markup":220.00,"precise":12345678901234567890.123}}
+        """;
+
+    var request = bind(json, CreateTransactionRequest.class);
+
+    assertThat(mapper.writeValueAsString(request.metadata()))
+        .contains("\"markup\":220.00")
+        .contains("\"precise\":12345678901234567890.123");
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"flight", "hotel", "trip_fee"})
   void suppliedMetadataRoundTripsWithoutAddingNullOptionalFields(String seed) throws IOException {

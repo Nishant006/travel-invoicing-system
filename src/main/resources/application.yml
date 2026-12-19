@@ -24,6 +24,12 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+          # Batched inserts of lines/snapshots; pairs with the pooled sequence (D26).
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        # Loads lines/rollups of many parents in one IN query instead of N+1 (L171).
+        default_batch_fetch_size: 50
   lifecycle:
     timeout-per-shutdown-phase: 25s
 
